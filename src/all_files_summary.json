@@ -1,0 +1,22 @@
+{
+  "backend/main.mo": "Defines an actor exposing a shared ping method that returns true.",
+  "feature_evidence.json": "Lists feature reports with associated files, components, test IDs, and confidence levels.",
+  "frontend-file-summaries.txt": "Contains prewritten summaries for multiple frontend files used as reference.",
+  "frontend/DEPLOYMENT.md": "Documentation describing local and production deployment steps, configuration, and troubleshooting.",
+  "frontend/env.json": "Runtime deployment-generated configuration with empty canister IDs and local network setting.",
+  "frontend/index.css": "Tailwind-based global stylesheet defining OKLCH color tokens for light and dark themes.",
+  "frontend/index.html": "HTML entry point loading the app root and main TypeScript module.",
+  "frontend/src/App.tsx": "Main React app displaying authentication state and backend ping status with UI components.",
+  "frontend/src/backend.idl.ts": "Candid IDL definition for the backend canister exposing a ping query.",
+  "frontend/src/components/ErrorBoundary.tsx": "React error boundary that shows a fallback alert and reload button when rendering fails.",
+  "frontend/src/hooks/useActor.ts": "React hook creating a backend actor based on identity and refreshing dependent queries.",
+  "frontend/src/hooks/useInternetIdentity.ts": "Context and hooks for managing Internet Identity authentication and state.",
+  "frontend/src/hooks/useQueries.ts": "React Query hook for calling the backend ping method.",
+  "frontend/src/index.css": "Sets Tailwind layers and defines extensive OKLCH CSS variables for light and dark themes.",
+  "frontend/src/main.tsx": "Bootstraps the React app with React Query and Internet Identity provider.",
+  "frontend/src/vite-env.d.ts": "Declares environment variable types for Vite and NodeJS.",
+  "frontend/tailwind.config.js": "Configures Tailwind with custom OKLCH color tokens, animations, plugins, and container settings.",
+  "frontend/tsconfig.node.json": "TypeScript config for Node-side tooling, enabling ESNext modules and composite builds.",
+  "frontend/vite.config.ts": "Vite config enabling React, path aliases, env var injection, dev proxy, and optimized build chunks.",
+  "project_state.json": "Stores project metadata, requirements, architecture notes, and known deployment issues."
+}

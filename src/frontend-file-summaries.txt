@@ -1,0 +1,15 @@
+{
+  "frontend/src/App.tsx": "Main application component wrapped in ErrorBoundary, displaying backend connectivity status, authentication state, and system health checks.",
+  "frontend/src/config.ts": "Configuration loader that safely handles missing environment variables with fallback defaults and creates backend actor instances.",
+  "frontend/src/backend.idl.ts": "Candid interface definition for the backend canister exposing the ping method.",
+  "frontend/src/hooks/useQueries.ts": "React Query hooks for backend operations, currently implementing usePing for connectivity testing.",
+  "frontend/vite.config.ts": "Vite build configuration with React plugin, path aliases, environment variable definitions, and production build optimizations.",
+  "frontend/tsconfig.json": "TypeScript compiler configuration for React with strict mode and path mapping for @ alias.",
+  "frontend/tsconfig.node.json": "TypeScript configuration for Node.js build tools like Vite config.",
+  "frontend/src/vite-env.d.ts": "TypeScript type declarations for Vite environment variables and process.env shims.",
+  "frontend/env.json": "Runtime configuration file for canister IDs and network settings, populated during deployment.",
+  "frontend/DEPLOYMENT.md": "Complete deployment documentation with local and production steps, troubleshooting guide, and configuration details.",
+  "frontend/src/components/ErrorBoundary.tsx": "React error boundary component that catches rendering errors and displays a user-friendly error message with reload option.",
+  "frontend/index.html": "HTML entry point with Portuguese language setting and simplified metadata for production deployment.",
+  "frontend/src/index.css": "Global stylesheet with Tailwind directives and OKLCH color system variables for light and dark modes, defining the complete design token system."
+}

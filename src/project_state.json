@@ -1,0 +1,255 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 5,
+  "summary": "Sistema completo (PT-BR) para gestão de assistência técnica de celulares, com cadastro de clientes e aparelhos, ordens de serviço, checklist, diagnóstico/orçamento, status de reparo, garantia, pagamentos, histórico, fotos e relatórios, com interface limpa e responsiva.",
+  "architectural_notes": [
+    "Prefer a simple, stable production setup (avoid advanced integrations) to keep the app runnable with minimal configuration.",
+    "Ensure DB models/migrations are applied and database connectivity is verified before deployment.",
+    "Validate all routes and API endpoints as part of the pre-deploy checklist.",
+    "Avoid relying on missing/optional environment variables; keep required env vars minimal and well-defined."
+  ],
+  "known_issues": [
+    "Deployment/build is currently failing; needs stable rebuild, dependency verification, env var cleanup, DB connection validation, and redeploy."
+  ],
+  "isFixRequest": true,
+  "existing_features": [
+    {
+      "id": "feature-implement-full-customer-management-crud-including-a-searchable-customer-list-and-a-customer-detail-view-with-all-fields-and-labels-in-portuguese-brazil",
+      "title": "Implement full customer management (CRUD) including a searchable customer list and a customer detail view, with all fields and labels in Portuguese (Brazil).",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-device-management-crud-with-required-fields-brand-model-imei-color-and-optional-device-password-with-all-fields-and-labels-in-portuguese-brazil",
+      "title": "Implement device management (CRUD) with required fields: brand, model, IMEI, color, and optional device password, with all fields and labels in Portuguese (Brazil).",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-service-order-os-creation-and-management-crud-linking-a-customer-and-a-device-with-a-list-view-and-detail-view-for-each-os",
+      "title": "Implement service order (OS) creation and management (CRUD) linking a customer and a device, with a list view and detail view for each OS.",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-an-intake-technical-checklist-for-each-service-order-allowing-users-to-record-standardized-checks-notes-at-device-drop-off",
+      "title": "Add an intake technical checklist for each service order, allowing users to record standardized checks/notes at device drop-off.",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-diagnosis-and-budget-features-to-each-service-order-allowing-the-technician-to-record-diagnostic-notes-and-a-quoted-price-estimate",
+      "title": "Add diagnosis and budget features to each service order, allowing the technician to record diagnostic notes and a quoted price/estimate.",
+      "reqIds": [
+        "REQ-5"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-repair-status-tracking-for-service-orders-with-exactly-these-statuses-aguardando-em-an-lise-em-reparo-finalizado-entregue-provide-ui-to-update-status-and-display-current-status-clearly",
+      "title": "Implement repair status tracking for service orders with exactly these statuses: Aguardando, Em análise, Em reparo, Finalizado, Entregue; provide UI to update status and display current status clearly.",
+      "reqIds": [
+        "REQ-6"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-an-automatic-90-day-warranty-control-starting-from-the-service-order-delivery-date-when-status-becomes-entregue-including-warranty-start-end-dates-and-an-active-expired-indicator",
+      "title": "Implement an automatic 90-day warranty control starting from the service order delivery date (when status becomes 'Entregue'), including warranty start/end dates and an 'active/expired' indicator.",
+      "reqIds": [
+        "REQ-7"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-payment-recording-for-each-service-order-with-payment-method-options-exactly-pix-dinheiro-cart-o-allow-multiple-payments-per-os-and-show-totals",
+      "title": "Implement payment recording for each service order with payment method options exactly: Pix, Dinheiro, Cartão; allow multiple payments per OS and show totals.",
+      "reqIds": [
+        "REQ-8"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-provide-customer-history-showing-all-service-orders-and-services-performed-for-that-customer-accessible-from-the-customer-detail-view",
+      "title": "Provide customer history showing all service orders and services performed for that customer, accessible from the customer detail view.",
+      "reqIds": [
+        "REQ-9"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-photo-upload-for-devices-service-orders-allowing-users-to-attach-and-view-photos-for-an-os",
+      "title": "Add photo upload for devices/service orders, allowing users to attach and view photos for an OS.",
+      "reqIds": [
+        "REQ-10"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-basic-reports-allowing-users-to-view-simple-aggregates-and-filtered-lists-e-g-service-orders-by-status-and-date-range-revenue-totals-from-payments-with-an-option-to-export-report-data-e-g-csv",
+      "title": "Create basic reports allowing users to view simple aggregates and filtered lists (e.g., service orders by status and date range; revenue totals from payments), with an option to export report data (e.g., CSV).",
+      "reqIds": [
+        "REQ-11"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-deliver-a-clean-professional-responsive-ui-with-standardized-tabs-sections-centered-layouts-and-correctly-aligned-working-buttons-ensure-all-field-names-and-ui-text-are-portuguese-brazil",
+      "title": "Deliver a clean, professional, responsive UI with standardized tabs/sections, centered layouts, and correctly aligned working buttons; ensure all field names and UI text are Portuguese (Brazil).",
+      "reqIds": [
+        "REQ-12"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-choose-and-apply-one-coherent-visual-theme-colors-typography-spacing-appropriate-for-a-professional-repair-shop-dashboard-avoid-blue-purple-and-apply-it-consistently-across-all-screens",
+      "title": "Choose and apply one coherent visual theme (colors, typography, spacing) appropriate for a professional repair shop dashboard (avoid blue/purple), and apply it consistently across all screens.",
+      "reqIds": [
+        "REQ-13"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-identify-and-fix-the-current-deployment-build-error-so-the-project-can-successfully-build-and-deploy-using-the-default-stable-internet-computer-react-vite-template-configuration-without-requiring-manual-post-setup-steps",
+      "title": "Identify and fix the current deployment/build error so the project can successfully build and deploy using the default, stable Internet Computer + React (Vite) template configuration, without requiring manual post-setup steps.",
+      "reqIds": [
+        "REQ-14"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-remove-reliance-on-missing-environment-variables-by-eliminating-any-required-runtime-build-time-env-var-reads-that-are-not-guaranteed-to-exist-in-production-the-app-must-run-with-safe-defaults-and-without-requiring-a-env-file",
+      "title": "Remove reliance on missing environment variables by eliminating any required runtime/build-time env var reads that are not guaranteed to exist in production; the app must run with safe defaults and without requiring a `.env` file.",
+      "reqIds": [
+        "REQ-16"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-use-a-simple-production-setup-only-remove-or-disable-any-non-essential-advanced-integrations-that-complicate-deployment-e-g-external-services-or-optional-runtime-dependencies-not-required-for-the-core-app-to-work-on-the-internet-computer",
+      "title": "Use a simple production setup only: remove or disable any non-essential/advanced integrations that complicate deployment (e.g., external services or optional runtime dependencies not required for the core app to work on the Internet Computer).",
+      "reqIds": [
+        "REQ-17"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-validate-and-fix-frontend-routes-and-backend-api-integration-before-publishing-by-ensuring-all-primary-navigation-routes-render-correctly-and-all-expected-backend-calls-succeed-including-error-handling-for-missing-data",
+      "title": "Validate and fix frontend routes and backend API integration before publishing by ensuring all primary navigation routes render correctly and all expected backend calls succeed (including error handling for missing data).",
+      "reqIds": [
+        "REQ-19"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-after-fixing-the-build-deploy-issues-redeploy-the-application-and-provide-the-live-preview-link-url-generated-by-the-deployment-process",
+      "title": "After fixing the build/deploy issues, redeploy the application and provide the live preview link/URL generated by the deployment process.",
+      "reqIds": [
+        "REQ-20"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "Cadastro completo de clientes (PT-BR)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-2",
+      "summary": "Cadastro de aparelhos (marca, modelo, IMEI, cor, senha se houver)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-3",
+      "summary": "Criação e gestão de Ordens de Serviço (OS)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-4",
+      "summary": "Checklist técnico de entrada do aparelho",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-5",
+      "summary": "Diagnóstico e orçamento",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-6",
+      "summary": "Controle de status do reparo (Aguardando, Em análise, Em reparo, Finalizado, Entregue)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-7",
+      "summary": "Controle de garantia automática de 90 dias após a entrega",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-8",
+      "summary": "Registro de pagamentos (Pix, Dinheiro, Cartão)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-9",
+      "summary": "Histórico do cliente e dos serviços realizados",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-10",
+      "summary": "Upload de fotos do aparelho",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-11",
+      "summary": "Relatórios básicos",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-12",
+      "summary": "Interface limpa e profissional, responsiva, centralizada, com abas padronizadas e campos 100% em PT-BR",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-14",
+      "summary": "Ensure all frontend and backend dependencies are installed and compatible with the template tooling by using a stable dependency setup (e.g., consistent lockfile usage) and removing or replacing any broken/missing dependencies that cause build or deploy failures.",
+      "reqIds": [
+        "REQ-15"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-17",
+      "summary": "Ensure backend data models/state are properly initialized and connected before deployment/runtime by verifying Motoko actor state initialization, stable data structures, and any migration/upgrade paths so the canister starts cleanly without traps.",
+      "reqIds": [
+        "REQ-18"
+      ],
+      "status": "pending"
+    }
+  ],
+  "gameProjectType": "none",
+  "projectName": "Cell Phone Repair Shop Management System (PT-BR) — Customers, Devices, Service Orders, Warranty, Payments, Photos, Reports",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

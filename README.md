@@ -1,2 +1,3 @@
-# cell-phone-repair-shop-management-system-pt-br-customers-devices-service-orders
-Exported from Caffeine project: Cell Phone Repair Shop Management System (PT-BR) — Customers, Devices, Service Orders, Warranty, Payments, Photos, Reports
+## Cell Phone Repair Shop Management System (PT-BR) — Customers, Devices, Service Orders, Warranty, Payments, Photos, Reports
+
+To run app build and run docker image: `docker build -t app . docker run -it --network host app`

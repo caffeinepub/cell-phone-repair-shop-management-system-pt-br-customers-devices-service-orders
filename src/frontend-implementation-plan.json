@@ -1,0 +1,157 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "Stabilize IC + React (Vite) frontend build/deploy by removing env-var reliance and restoring template defaults",
+  "requirements": [
+    {
+      "id": "REQ-14",
+      "summary": "Restore a default, stable Internet Computer + React (Vite) frontend configuration so the project builds and deploys without manual steps.",
+      "acceptanceCriteria": [
+        "`dfx deploy` (or the platform’s standard deploy command) completes successfully without errors.",
+        "Frontend build completes successfully without requiring any additional local configuration beyond the repo defaults.",
+        "Application loads in the browser after deploy (no blank page, no crash on initial load)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/vite.config.ts",
+          "operation": "create",
+          "description": "Create a stable Vite configuration aligned with the default IC + React template, including build-time defines to prevent crashes from Node globals usage (e.g., ensure `process.env` references in frontend code do not break the build/runtime). Use the build-template-react baseline for config conventions. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "create",
+          "description": "Create a minimal, stable App root component (matching `frontend/src/main.tsx` import) that renders a non-crashing UI and provides a small health check view for backend connectivity. Keep it free of optional integrations. Use the core-infrastructure conventions for backend connectivity. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/index.css",
+          "operation": "create",
+          "description": "Add a basic global stylesheet required by `frontend/src/main.tsx` import, using the initial-app template conventions to avoid missing-file build failures. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/index.html",
+          "operation": "modify",
+          "description": "Adjust title/metadata to a simple, stable production setup (avoid misleading/overly specific content) and ensure it matches the default template expectations for deployment."
+        }
+      ]
+    },
+    {
+      "id": "REQ-15",
+      "summary": "Ensure frontend dependencies are stable and compatible by using a consistent lockfile and removing broken/missing dependencies that cause build failures.",
+      "acceptanceCriteria": [
+        "Fresh install + build succeeds in a clean environment (no reliance on previously cached node_modules).",
+        "No missing-module or incompatible-version errors occur during build.",
+        "Dependency configuration remains simple and does not add advanced/optional integrations."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/package.json",
+          "operation": "create",
+          "description": "Create/standardize the frontend package manifest using the stable build-template-react baseline (Vite + React + TypeScript). Remove/avoid optional or advanced integrations that are not required for core IC deployment. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/package-lock.json",
+          "operation": "create",
+          "description": "Add a consistent lockfile (or adopt the project’s chosen lockfile standard in the frontend folder) to ensure reproducible installs in clean environments."
+        },
+        {
+          "path": "frontend/tsconfig.json",
+          "operation": "create",
+          "description": "Add/standardize TypeScript configuration compatible with the stable Vite + React template to prevent type/build failures in CI/deploy."
+        }
+      ]
+    },
+    {
+      "id": "REQ-16",
+      "summary": "Eliminate required runtime/build-time environment variable reads so the frontend runs safely without a .env file.",
+      "acceptanceCriteria": [
+        "Frontend build succeeds even when no `.env` file is present.",
+        "App startup does not throw errors due to missing environment variables.",
+        "Any optional configuration uses safe fallback values and is not required for core app functionality."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/config.ts",
+          "operation": "create",
+          "description": "Implement a small configuration loader that provides safe defaults when no environment variables are present (e.g., II-related defaults), so imports like `loadConfig()` never throw. Keep defaults production-safe and aligned with the default IC template expectations. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/vite.config.ts",
+          "operation": "modify",
+          "description": "Ensure Vite build-time configuration does not require `.env` and provides safe compile-time defaults for any `process.env.*` reads used by existing immutable code (e.g., `frontend/src/hooks/useInternetIdentity.ts`), preventing build/runtime crashes without a `.env` file."
+        },
+        {
+          "path": "frontend/src/vite-env.d.ts",
+          "operation": "create",
+          "description": "Add minimal type declarations/shims needed for any legacy `process.env` access patterns so TypeScript builds cleanly without requiring Node typings or `.env`."
+        }
+      ]
+    },
+    {
+      "id": "REQ-17",
+      "summary": "Simplify production setup by removing/neutralizing non-essential frontend integrations that complicate deployment.",
+      "acceptanceCriteria": [
+        "No external service configuration is required for the app to run.",
+        "Core features work using only the Internet Computer canister backend and the static frontend build.",
+        "Deployment configuration remains minimal and aligned with the default template approach."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Keep the UI and initialization minimal: remove/avoid wiring to any external services or optional runtime dependencies, and render a stable baseline view that works with the canister backend only. Use shadcn-ui components only if already available and required for basic layout; keep it optional. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/index.html",
+          "operation": "modify",
+          "description": "Remove references in document metadata that imply features/integrations that are not present in the stable deployment (keep it simple and template-aligned)."
+        },
+        {
+          "path": "frontend/package.json",
+          "operation": "modify",
+          "description": "Remove/avoid dependencies that imply advanced integrations not required for IC deployment; keep a minimal stable set consistent with build-template-react. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-19",
+      "summary": "Validate and fix frontend navigation and backend API integration so primary views render and backend calls succeed with error handling.",
+      "acceptanceCriteria": [
+        "All main routes load without runtime exceptions (no console errors that break navigation).",
+        "Frontend can successfully call the backend canister in production after deploy (no actor/agent initialization failures).",
+        "Broken links/routes (404 or blank views) are fixed or removed."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Add minimal navigation structure (only what exists/needed) and include a backend connectivity check using the available backend interface (`ping()`), showing a clear success/error state without crashing. Use the core-infrastructure conventions for backend connection/actor creation. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/backend.ts",
+          "operation": "create",
+          "description": "Provide a small, stable frontend backend-connector module that creates/returns an actor/client compatible with the generated `frontend/src/backend.d.ts` interface and supports calling `ping()` from the UI. Use core-infrastructure configuration conventions. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/ErrorBoundary.tsx",
+          "operation": "create",
+          "description": "Add a lightweight error boundary component to prevent blank screens if a route/view throws, and wrap the App content with it from `frontend/src/App.tsx`. (Do not modify immutable `frontend/src/main.tsx`.)"
+        }
+      ]
+    },
+    {
+      "id": "REQ-20",
+      "summary": "Prepare for redeploy by documenting how to obtain and share the live preview URL from the standard deployment process.",
+      "acceptanceCriteria": [
+        "A live URL is produced by the deployment process and shared as the preview link.",
+        "Opening the link shows the running application (not an error page)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/DEPLOYMENT.md",
+          "operation": "create",
+          "description": "Document the minimal, default-template deployment steps and where to find the generated live preview URL after deploy (no extra configuration, no `.env` requirements), so the redeploy process is repeatable."
+        }
+      ]
+    }
+  ]
+}

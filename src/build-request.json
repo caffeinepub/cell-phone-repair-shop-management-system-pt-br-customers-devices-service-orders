@@ -1,0 +1,149 @@
+{
+  "kind": "build_request",
+  "title": "Fix deployment/build failure with stable configuration and redeploy",
+  "priority": "high",
+  "requirements": [
+    {
+      "id": "REQ-14",
+      "text": "Identify and fix the current deployment/build error so the project can successfully build and deploy using the default, stable Internet Computer + React (Vite) template configuration, without requiring manual post-setup steps.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-3"
+        ],
+        "quotes": [
+          "Fix the deployment error and redeploy the application.\n\nPlease:\n• Rebuild the project using a stable configuration\n• Ensure all dependencies are installed correctly\n• Remove any missing environment variables\n• Use a simple production setup (no advanced integrations)\n• Make sure the database models are connected before deploy\n• Validate routes and API before publishing\n\nAfter fixing, deploy again and provide the live preview link.\n\nImportant:\nKeep the system simple, stable, and ready to run without extra configuration."
+        ]
+      },
+      "acceptanceCriteria": [
+        "`dfx deploy` (or the platform’s standard deploy command) completes successfully without errors.",
+        "Frontend build completes successfully without requiring any additional local configuration beyond the repo defaults.",
+        "Application loads in the browser after deploy (no blank page, no crash on initial load)."
+      ]
+    },
+    {
+      "id": "REQ-15",
+      "text": "Ensure all frontend and backend dependencies are installed and compatible with the template tooling by using a stable dependency setup (e.g., consistent lockfile usage) and removing or replacing any broken/missing dependencies that cause build or deploy failures.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-3"
+        ],
+        "quotes": [
+          "• Ensure all dependencies are installed correctly",
+          "• Rebuild the project using a stable configuration"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Fresh install + build succeeds in a clean environment (no reliance on previously cached node_modules).",
+        "No missing-module or incompatible-version errors occur during build.",
+        "Dependency configuration remains simple and does not add advanced/optional integrations."
+      ]
+    },
+    {
+      "id": "REQ-16",
+      "text": "Remove reliance on missing environment variables by eliminating any required runtime/build-time env var reads that are not guaranteed to exist in production; the app must run with safe defaults and without requiring a `.env` file.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-3"
+        ],
+        "quotes": [
+          "• Remove any missing environment variables",
+          "Keep the system simple, stable, and ready to run without extra configuration."
+        ]
+      },
+      "acceptanceCriteria": [
+        "Frontend build succeeds even when no `.env` file is present.",
+        "App startup does not throw errors due to missing environment variables.",
+        "Any optional configuration uses safe fallback values and is not required for core app functionality."
+      ]
+    },
+    {
+      "id": "REQ-17",
+      "text": "Use a simple production setup only: remove or disable any non-essential/advanced integrations that complicate deployment (e.g., external services or optional runtime dependencies not required for the core app to work on the Internet Computer).",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-3"
+        ],
+        "quotes": [
+          "• Use a simple production setup (no advanced integrations)",
+          "Important:\nKeep the system simple, stable, and ready to run without extra configuration."
+        ]
+      },
+      "acceptanceCriteria": [
+        "No external service configuration is required for the app to run.",
+        "Core features work using only the Internet Computer canister backend and the static frontend build.",
+        "Deployment configuration remains minimal and aligned with the default template approach."
+      ]
+    },
+    {
+      "id": "REQ-18",
+      "text": "Ensure backend data models/state are properly initialized and connected before deployment/runtime by verifying Motoko actor state initialization, stable data structures, and any migration/upgrade paths so the canister starts cleanly without traps.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-3"
+        ],
+        "quotes": [
+          "• Make sure the database models are connected before deploy"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Canister installs successfully without trapping during init.",
+        "If persistent state exists, upgrades do not trap and state remains readable after upgrade.",
+        "Core backend methods used by the frontend return valid responses after deploy."
+      ]
+    },
+    {
+      "id": "REQ-19",
+      "text": "Validate and fix frontend routes and backend API integration before publishing by ensuring all primary navigation routes render correctly and all expected backend calls succeed (including error handling for missing data).",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-3"
+        ],
+        "quotes": [
+          "• Validate routes and API before publishing"
+        ]
+      },
+      "acceptanceCriteria": [
+        "All main routes load without runtime exceptions (no console errors that break navigation).",
+        "Frontend can successfully call the backend canister in production after deploy (no actor/agent initialization failures).",
+        "Broken links/routes (404 or blank views) are fixed or removed."
+      ]
+    },
+    {
+      "id": "REQ-20",
+      "text": "After fixing the build/deploy issues, redeploy the application and provide the live preview link/URL generated by the deployment process.",
+      "target": "unknown",
+      "source": {
+        "messageIds": [
+          "msg-3"
+        ],
+        "quotes": [
+          "After fixing, deploy again and provide the live preview link."
+        ]
+      },
+      "acceptanceCriteria": [
+        "A live URL is produced by the deployment process and shared as the preview link.",
+        "Opening the link shows the running application (not an error page)."
+      ]
+    }
+  ],
+  "constraints": [
+    "Backend must remain a single Motoko actor (all logic in backend/main.mo); only add backend/migration.mo if an upgrade requires conditional state migration.",
+    "Do not edit files under frontend/immutablePaths (Internet Identity/actor hooks, frontend/src/main.tsx, and frontend/src/components/ui); compose them instead.",
+    "Use English for any user-facing text in this build request (requirements/acceptance criteria)."
+  ],
+  "nonGoals": [
+    "Adding new product features beyond fixing build/deploy stability and validating existing routes/API.",
+    "Introducing external databases or third-party auth providers (only Internet Identity is supported).",
+    "Adding real-time features (WebSockets/push) or other advanced integrations."
+  ],
+  "imageRequirements": {
+    "required": [],
+    "edits": []
+  }
+}
