@@ -10,7 +10,134 @@ import type { ActorMethod } from '@icp-sdk/core/agent';
 import type { IDL } from '@icp-sdk/core/candid';
 import type { Principal } from '@icp-sdk/core/principal';
 
-export interface _SERVICE { 'ping' : ActorMethod<[], boolean> }
+export interface CompanySettings {
+  'logo' : [] | [ExternalBlob],
+  'name' : string,
+  'templateMsg' : string,
+  'contactNumber' : string,
+}
+export interface DailyFinanceReport {
+  'totalTransfer' : bigint,
+  'totalCard' : bigint,
+  'totalCash' : bigint,
+  'totalPix' : bigint,
+  'totalExpenses' : bigint,
+  'totalIncomes' : bigint,
+}
+export interface Device {
+  'id' : DeviceId,
+  'model' : string,
+  'accessories' : Array<string>,
+  'owner' : string,
+  'notes' : string,
+  'physicalCondition' : string,
+  'brand' : string,
+}
+export type DeviceId = string;
+export type ExternalBlob = Uint8Array;
+export interface FinanceEntry {
+  'id' : FinanceId,
+  'entryDate' : bigint,
+  'paid' : boolean,
+  'type' : { 'expense' : null } |
+    { 'income' : null },
+  'amount' : bigint,
+  'paymentMethods' : Array<PaymentMethod>,
+}
+export type FinanceId = string;
+export type OrderId = bigint;
+export interface Part {
+  'id' : PartId,
+  'purchasePrice' : bigint,
+  'supplier' : string,
+  'name' : string,
+  'quantity' : bigint,
+  'salePrice' : bigint,
+  'brand' : string,
+}
+export type PartId = string;
+export type PaymentMethod = { 'pix' : null } |
+  { 'card' : null } |
+  { 'cash' : null } |
+  { 'transfer' : null };
+export interface ServiceOrder {
+  'id' : OrderId,
+  'status' : string,
+  'entryDate' : bigint,
+  'partsUsed' : Array<PartId>,
+  'partCost' : bigint,
+  'reportedIssue' : string,
+  'deliveryDate' : [] | [bigint],
+  'totalCost' : bigint,
+  'diagnosis' : string,
+  'deviceId' : DeviceId,
+  'laborCost' : bigint,
+  'serviceSummary' : string,
+}
+export interface UserProfile {
+  'name' : string,
+  'role' : string,
+  'email' : string,
+}
+export type UserRole = { 'admin' : null } |
+  { 'user' : null } |
+  { 'guest' : null };
+export interface _CaffeineStorageCreateCertificateResult {
+  'method' : string,
+  'blob_hash' : string,
+}
+export interface _CaffeineStorageRefillInformation {
+  'proposed_top_up_amount' : [] | [bigint],
+}
+export interface _CaffeineStorageRefillResult {
+  'success' : [] | [boolean],
+  'topped_up_amount' : [] | [bigint],
+}
+export interface _SERVICE {
+  '_caffeineStorageBlobIsLive' : ActorMethod<[Uint8Array], boolean>,
+  '_caffeineStorageBlobsToDelete' : ActorMethod<[], Array<Uint8Array>>,
+  '_caffeineStorageConfirmBlobDeletion' : ActorMethod<
+    [Array<Uint8Array>],
+    undefined
+  >,
+  '_caffeineStorageCreateCertificate' : ActorMethod<
+    [string],
+    _CaffeineStorageCreateCertificateResult
+  >,
+  '_caffeineStorageRefillCashier' : ActorMethod<
+    [[] | [_CaffeineStorageRefillInformation]],
+    _CaffeineStorageRefillResult
+  >,
+  '_caffeineStorageUpdateGatewayPrincipals' : ActorMethod<[], undefined>,
+  '_initializeAccessControlWithSecret' : ActorMethod<[string], undefined>,
+  'assignCallerUserRole' : ActorMethod<[Principal, UserRole], undefined>,
+  'assignUserRole' : ActorMethod<[Principal, string], undefined>,
+  'decrementPartStock' : ActorMethod<[PartId, bigint], undefined>,
+  'getAllDevices' : ActorMethod<[], Array<Device>>,
+  'getAllFinances' : ActorMethod<[], Array<FinanceEntry>>,
+  'getAllParts' : ActorMethod<[], Array<Part>>,
+  'getCallerUserProfile' : ActorMethod<[], [] | [UserProfile]>,
+  'getCallerUserRole' : ActorMethod<[], UserRole>,
+  'getCompletedServiceOrdersCount' : ActorMethod<[], bigint>,
+  'getCurrentMonthRevenue' : ActorMethod<[], bigint>,
+  'getDailyFinanceReport' : ActorMethod<[bigint], DailyFinanceReport>,
+  'getDevice' : ActorMethod<[DeviceId], [] | [Device]>,
+  'getDevicesWaitingForPartsCount' : ActorMethod<[], bigint>,
+  'getLowStockInventory' : ActorMethod<[], Array<Part>>,
+  'getMonthlyRevenueChart' : ActorMethod<[], Array<[bigint, bigint]>>,
+  'getOpenServiceOrdersCount' : ActorMethod<[], bigint>,
+  'getPart' : ActorMethod<[PartId], [] | [Part]>,
+  'getServiceOrder' : ActorMethod<[OrderId], [] | [ServiceOrder]>,
+  'getSettings' : ActorMethod<[], [] | [CompanySettings]>,
+  'getUserProfile' : ActorMethod<[Principal], [] | [UserProfile]>,
+  'isCallerAdmin' : ActorMethod<[], boolean>,
+  'saveCallerUserProfile' : ActorMethod<[UserProfile], undefined>,
+  'saveDevice' : ActorMethod<[DeviceId, Device], undefined>,
+  'saveFinanceEntry' : ActorMethod<[FinanceEntry], undefined>,
+  'savePart' : ActorMethod<[Part], undefined>,
+  'saveServiceOrder' : ActorMethod<[ServiceOrder], OrderId>,
+  'saveSettings' : ActorMethod<[CompanySettings], undefined>,
+}
 export declare const idlService: IDL.ServiceClass;
 export declare const idlInitArgs: IDL.Type[];
 export declare const idlFactory: IDL.InterfaceFactory;

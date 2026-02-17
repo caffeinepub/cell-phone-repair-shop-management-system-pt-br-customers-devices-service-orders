@@ -1,109 +1,178 @@
 {
   "kind": "spec_vs_diff_report",
   "version": "1.0",
-  "generatedAt": "2026-02-16T02:43:31.189Z",
-  "summary": "Diff adds a minimal Motoko backend `ping` method plus a new React frontend centered on Internet Identity + React Query “system status” UI, along with Vite/Tailwind config and deployment documentation. Several BuildRequest requirements cannot be verified or appear unimplemented from the provided diff summary (notably dependency/lockfile stabilization, route validation, and providing an actual live preview URL). Also, multiple user-facing strings are in Portuguese, conflicting with the BuildRequest constraint to use English.",
+  "generatedAt": "2026-02-16T03:21:30.969Z",
+  "summary": "The diff implements a new authenticated frontend shell with sidebar routes and a dashboard wired to backend metric queries, plus initial backend types/methods for devices, parts, finance, settings, profiles, and some access-control hooks. However, most modules are still placeholders, several required domain fields/workflows are missing or mismatched (e.g., inventory minimum stock, service order parts structure, status enforcement), and there is no clear evidence of stable upgrade persistence, pagination/limits, PDF/WhatsApp, reports, or full role-based enforcement.",
   "missing_requirements": [
     {
-      "id": "REQ-14",
-      "requirement": "Identify and fix the current deployment/build error so the project can successfully build and deploy using the default, stable Internet Computer + React (Vite) template configuration, without requiring manual post-setup steps.",
-      "reason": "The diff shows many new files but no changes to core IC project/deploy configuration (e.g., dfx canister config, existing build scripts, or the specific failing configuration). From the diff alone, it’s not possible to confirm the original build/deploy error was identified and fixed and that `dfx deploy` now succeeds end-to-end.",
+      "id": "REQ-21",
+      "requirement": "Persist all new entities across upgrades using stable storage patterns; validate inputs with structured errors; provide pagination/limiting for list/query operations; include full domain model (Customers, Devices, Service Orders, Payments, Finance Entries, Inventory Parts, Company Settings, User Roles).",
+      "reason": "backend/main.mo shows in-memory Maps/Sets/vars but no evidence in the provided diff excerpt of stable variables, preupgrade/postupgrade hooks, or a migration file; list methods shown in IDL are unbounded getAll* without pagination/limits; errors appear to use Runtime.trap (string) rather than structured error returns; Customers/Payments are not clearly exposed as CRUD in IDL (customers only appears as a Set in truncated backend snippet).",
       "evidence": [
-        "MODIFIED FILES: none",
-        "ADDED FILES: backend/main.mo",
-        "ADDED FILES: frontend/vite.config.ts",
-        "ADDED FILES: frontend/DEPLOYMENT.md"
+        "backend/main.mo",
+        "frontend/src/backend.idl.ts"
       ]
     },
     {
-      "id": "REQ-15",
-      "requirement": "Ensure all frontend and backend dependencies are installed and compatible with the template tooling by using a stable dependency setup (e.g., consistent lockfile usage) and removing/replacing broken dependencies that cause build/deploy failures.",
-      "reason": "No dependency manifests or lockfiles (e.g., package.json/pnpm-lock/yarn.lock) are shown as added/modified, so there’s no evidence of stabilizing dependency versions, removing broken deps, or ensuring clean-install reproducibility.",
+      "id": "REQ-22",
+      "requirement": "Ensure routes are protected behind Internet Identity login and role-based access hides/locks navigation items the current role cannot access.",
+      "reason": "Routes are wrapped with RequireAuth (login gating exists), but AppShell renders all menu items unconditionally with no evidence of role-based hiding/locking; AccessDeniedScreen exists but there is no evidence of it being used by routing/guards.",
       "evidence": [
-        "MODIFIED FILES: none",
-        "ADDED FILES list does not include package.json or any lockfile"
+        "frontend/src/App.tsx",
+        "frontend/src/components/layout/AppShell.tsx",
+        "frontend/src/components/auth/AccessDeniedScreen.tsx"
       ]
     },
     {
-      "id": "REQ-17",
-      "requirement": "Use a simple production setup only: remove or disable any non-essential/advanced integrations that complicate deployment.",
-      "reason": "The diff introduces additional tooling/integrations (React Query, Tailwind plugins, lucide icons, custom II provider hook) but does not show removal/disablement of any previously complicating integrations or a demonstrably minimal default-template setup. From the diff alone, compliance cannot be confirmed.",
+      "id": "REQ-23",
+      "requirement": "Dashboard must display metrics plus a monthly revenue chart and a low-stock inventory list (quantity <= minimum stock).",
+      "reason": "Dashboard metrics and chart hooks are present, but low-stock definition in InventoryPage uses a hardcoded threshold (<= 3) and the Part model shown lacks a minimumStock field; dashboard file is truncated before showing the low-stock list implementation, so there is no clear evidence it displays a low-stock list based on minimum stock.",
       "evidence": [
-        "frontend/src/hooks/useActor.ts",
-        "frontend/src/hooks/useQueries.ts",
-        "frontend/tailwind.config.js",
-        "frontend/src/App.tsx (imports lucide-react, @tanstack/react-query, UI components)"
-      ]
-    },
-    {
-      "id": "REQ-18",
-      "requirement": "Ensure backend data models/state are properly initialized and connected before deployment/runtime, including any migration/upgrade paths so the canister starts cleanly without traps.",
-      "reason": "Backend is replaced/added as a minimal actor exposing only `ping` with no stable state, initialization checks, or upgrade/migration handling. If the project previously had persistent state or required methods, there’s no evidence of migration or of keeping core backend methods working.",
-      "evidence": [
+        "frontend/src/pages/DashboardPage.tsx",
+        "frontend/src/pages/InventoryPage.tsx",
+        "frontend/src/backend.idl.ts",
         "backend/main.mo"
       ]
     },
     {
-      "id": "REQ-19",
-      "requirement": "Validate and fix frontend routes and backend API integration so all primary navigation routes render correctly and expected backend calls succeed (with error handling).",
-      "reason": "No routing setup (e.g., react-router) or route definitions are shown; the new UI appears to be a single status page. While `ping` integration exists, there’s no evidence that “all primary navigation routes” were validated/fixed or that previously existing routes/links were addressed.",
+      "id": "REQ-24",
+      "requirement": "Devices must link to a Customer (selection), and include accessories left, physical condition, notes; existing devices must be safely migrated/initialized.",
+      "reason": "Device type/form includes accessories/physicalCondition/notes, but there is no evidence of a Customer entity/CRUD or a customer selection UI (DevicesPage uses a free-text 'owner' field). No migration/initialization logic is evidenced.",
       "evidence": [
-        "frontend/src/App.tsx (single-page status UI, no routing visible in truncated content)",
-        "frontend/src/hooks/useQueries.ts (only usePing)"
+        "frontend/src/pages/DevicesPage.tsx",
+        "frontend/src/backend.idl.ts",
+        "backend/main.mo",
+        "frontend/src/pages/CustomersPage.tsx"
       ]
     },
     {
-      "id": "REQ-20",
-      "requirement": "After fixing the build/deploy issues, redeploy the application and provide the live preview link/URL generated by the deployment process.",
-      "reason": "The diff includes deployment instructions for how to derive a URL, but does not provide an actual live preview link produced by a deployment.",
+      "id": "REQ-25",
+      "requirement": "Service Orders: sequential OS number generation, reported issue/diagnosis/service performed, parts used linked to inventory with quantity and unit price, automatic totals, entry/delivery dates, cancellation.",
+      "reason": "ServiceOrder type in backend/IDL includes several fields but partsUsed is only a list of PartId (no quantity/unit price), and there is no evidence of stock adjustment logic tied to saving an OS; the Service Orders page is a placeholder, and there is no visible implementation of sequential OS number generation/uniqueness, cancellation behavior, or consistent total calculation across UI.",
       "evidence": [
-        "frontend/DEPLOYMENT.md"
+        "backend/main.mo",
+        "frontend/src/backend.idl.ts",
+        "frontend/src/pages/ServiceOrdersPage.tsx",
+        "frontend/src/hooks/useServiceOrders.ts"
+      ]
+    },
+    {
+      "id": "REQ-26",
+      "requirement": "Enforce exactly these OS statuses in backend validations and frontend dropdowns/filters: \"In analysis\", \"Waiting for parts\", \"In maintenance\", \"Ready\", \"Delivered\", \"Canceled\"; dashboard counts must match meanings.",
+      "reason": "Frontend defines the six statuses in constants, but there is no evidence of any Service Order UI using these constants (ServiceOrdersPage is a placeholder). Backend ServiceOrder.status is Text with no visible validation/enforcement in the truncated backend snippet.",
+      "evidence": [
+        "frontend/src/constants/osStatus.ts",
+        "frontend/src/pages/ServiceOrdersPage.tsx",
+        "backend/main.mo"
+      ]
+    },
+    {
+      "id": "REQ-27",
+      "requirement": "From OS detail view, generate a PDF and provide a WhatsApp wa.me link with a prefilled message using OS summary and template variables.",
+      "reason": "No OS detail page/actions are shown; no PDF generation code and no wa.me link construction is evidenced in the diff.",
+      "evidence": [
+        "frontend/src/pages/ServiceOrdersPage.tsx"
+      ]
+    },
+    {
+      "id": "REQ-28",
+      "requirement": "Finance module CRUD for entries with date/type/amount/method/description/optional OS link; pending payments and resolving; reports grouped by day/month and date-range filter; payment methods include Transfer everywhere applicable.",
+      "reason": "FinancePage is a placeholder; FinanceEntry type lacks description and optional OS link; pending resolution fields (paid date/method) are not evidenced; reporting beyond a single getDailyFinanceReport hook is not evidenced (no monthly/custom period reports UI).",
+      "evidence": [
+        "frontend/src/pages/FinancePage.tsx",
+        "backend/main.mo",
+        "frontend/src/backend.idl.ts",
+        "frontend/src/hooks/useFinance.ts",
+        "frontend/src/constants/paymentMethods.ts"
+      ]
+    },
+    {
+      "id": "REQ-29",
+      "requirement": "Inventory parts fields include minimum stock; low-stock alerts based on quantity <= minimum stock; automatic stock deduction when parts used on OS; editing/removing parts adjusts stock back; prevent negative stock with clear error.",
+      "reason": "Part model lacks minimumStock; UI uses hardcoded low-stock threshold (<= 3); there is no evidence of stock deduction/rollback tied to OS save/edit, nor negative stock prevention error handling.",
+      "evidence": [
+        "frontend/src/pages/InventoryPage.tsx",
+        "backend/main.mo",
+        "frontend/src/backend.idl.ts"
+      ]
+    },
+    {
+      "id": "REQ-30",
+      "requirement": "Users & Permissions with roles Admin/Technician/Attendant tied to Internet Identity principals; module-level access control enforced in frontend and backend; safe bootstrap for first Admin.",
+      "reason": "ProfileSetupDialog defaults role to 'Attendant' but there is no evidence of Admin bootstrap. In IDL, UserRole is {admin,user,guest} which does not match required roles. AppShell navigation is not role-filtered. Backend authorization shown uses Runtime.trap and permission checks, but there is no clear mapping Principal -> (Admin/Technician/Attendant) with Admin assignment UI/flow in the diff.",
+      "evidence": [
+        "frontend/src/components/auth/ProfileSetupDialog.tsx",
+        "frontend/src/backend.idl.ts",
+        "backend/main.mo",
+        "frontend/src/components/layout/AppShell.tsx"
+      ]
+    },
+    {
+      "id": "REQ-31",
+      "requirement": "Settings must include company name, logo blob upload, CNPJ, phone, default warranty days, and a default WhatsApp template used by WhatsApp actions with variable substitution.",
+      "reason": "SettingsPage/backend/IDL include name, logo, contactNumber, templateMsg, but no CNPJ field and no defaultWarrantyDays field; WhatsApp action usage/substitution is not evidenced (and OS WhatsApp feature is missing).",
+      "evidence": [
+        "frontend/src/pages/SettingsPage.tsx",
+        "backend/main.mo",
+        "frontend/src/backend.idl.ts"
+      ]
+    },
+    {
+      "id": "REQ-32",
+      "requirement": "Reports module: service orders by period, most productive technicians, most used parts, net profit, customers with most returns; date-range filters; CSV export.",
+      "reason": "ReportsPage is a placeholder with no report types, filtering, or CSV export evidenced; no backend/IDL report methods are shown.",
+      "evidence": [
+        "frontend/src/pages/ReportsPage.tsx",
+        "frontend/src/backend.idl.ts"
       ]
     }
   ],
   "hallucinated_features": [
     {
-      "description": "User-facing UI text/content is in Portuguese (PT-BR) rather than English.",
-      "reason": "The BuildRequest explicitly constrains user-facing text to English. The added UI and HTML metadata use Portuguese strings and `lang=\"pt-BR\"`.",
+      "description": "Secret-token-based access control initialization via URL parameter (caffeineAdminToken) invoked automatically when creating the actor.",
+      "reason": "The BuildRequest does not mention any secret token/bootstrap via URL parameter; it specifies Internet Identity only and requires safe Admin bootstrap, not token-based initialization.",
       "evidence": [
-        "frontend/src/App.tsx (e.g., \"Sistema de Gestão\", \"Sair\", \"Conectando...\", \"Status do Sistema\")",
-        "frontend/src/components/ErrorBoundary.tsx (e.g., \"Algo deu errado\", \"Recarregar Página\")",
-        "frontend/index.html (lang=\"pt-BR\", Portuguese title/description)"
+        "frontend/src/hooks/useActor.ts"
       ]
     },
     {
-      "description": "Introduced a “system status/health check” UI and related client-side architecture (React Query hooks, ErrorBoundary, Internet Identity context/provider) beyond strictly fixing build/deploy stability.",
-      "reason": "BuildRequest scope is to fix build/deploy stability and validate existing routes/API; the diff adds new UI and framework structure (status dashboard, custom hooks) that is not explicitly requested as part of the fix, and may add complexity.",
+      "description": "Introduction of roles/variants 'user' and 'guest' in the Candid UserRole type.",
+      "reason": "Requested roles are Admin, Technician, Attendant; 'user/guest' are not requested and suggest a different role model than specified.",
       "evidence": [
-        "frontend/src/App.tsx",
-        "frontend/src/hooks/useInternetIdentity.ts",
-        "frontend/src/hooks/useActor.ts",
-        "frontend/src/hooks/useQueries.ts",
-        "frontend/src/components/ErrorBoundary.tsx"
+        "frontend/src/backend.idl.ts"
       ]
     }
   ],
-  "confidence": 0.74,
+  "confidence": 0.66,
   "changed_files": [
-    "all_files_summary.json",
     "backend/main.mo",
     "frontend-file-summaries.txt",
-    "frontend/DEPLOYMENT.md",
-    "frontend/env.json",
-    "frontend/index.css",
-    "frontend/index.html",
     "frontend/src/App.tsx",
     "frontend/src/backend.idl.ts",
-    "frontend/src/components/ErrorBoundary.tsx",
+    "frontend/src/components/auth/AccessDeniedScreen.tsx",
+    "frontend/src/components/auth/ProfileSetupDialog.tsx",
+    "frontend/src/components/auth/RequireAuth.tsx",
+    "frontend/src/components/dashboard/MonthlyRevenueChart.tsx",
+    "frontend/src/components/layout/AppShell.tsx",
+    "frontend/src/constants/osStatus.ts",
+    "frontend/src/constants/paymentMethods.ts",
     "frontend/src/hooks/useActor.ts",
-    "frontend/src/hooks/useInternetIdentity.ts",
+    "frontend/src/hooks/useDevices.ts",
+    "frontend/src/hooks/useFinance.ts",
+    "frontend/src/hooks/useInventory.ts",
     "frontend/src/hooks/useQueries.ts",
+    "frontend/src/hooks/useServiceOrders.ts",
+    "frontend/src/hooks/useSettings.ts",
     "frontend/src/index.css",
-    "frontend/src/main.tsx",
-    "frontend/src/vite-env.d.ts",
-    "frontend/tailwind.config.js",
-    "frontend/tsconfig.node.json",
-    "frontend/vite.config.ts",
+    "frontend/src/pages/CustomersPage.tsx",
+    "frontend/src/pages/DashboardPage.tsx",
+    "frontend/src/pages/DevicesPage.tsx",
+    "frontend/src/pages/FinancePage.tsx",
+    "frontend/src/pages/InventoryPage.tsx",
+    "frontend/src/pages/ReportsPage.tsx",
+    "frontend/src/pages/ServiceOrdersPage.tsx",
+    "frontend/src/pages/SettingsPage.tsx",
+    "frontend/src/utils/urlParams.ts",
     "project_state.json"
   ]
 }

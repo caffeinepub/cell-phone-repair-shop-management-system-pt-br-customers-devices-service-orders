@@ -89,25 +89,960 @@ export class ExternalBlob {
         return this;
     }
 }
-export interface backendInterface {
-    ping(): Promise<boolean>;
+export interface Part {
+    id: PartId;
+    purchasePrice: bigint;
+    supplier: string;
+    name: string;
+    quantity: bigint;
+    salePrice: bigint;
+    brand: string;
 }
+export type PartId = string;
+export type DeviceId = string;
+export interface _CaffeineStorageRefillResult {
+    success?: boolean;
+    topped_up_amount?: bigint;
+}
+export interface _CaffeineStorageRefillInformation {
+    proposed_top_up_amount?: bigint;
+}
+export interface _CaffeineStorageCreateCertificateResult {
+    method: string;
+    blob_hash: string;
+}
+export interface DailyFinanceReport {
+    totalTransfer: bigint;
+    totalCard: bigint;
+    totalCash: bigint;
+    totalPix: bigint;
+    totalExpenses: bigint;
+    totalIncomes: bigint;
+}
+export interface Device {
+    id: DeviceId;
+    model: string;
+    accessories: Array<string>;
+    owner: string;
+    notes: string;
+    physicalCondition: string;
+    brand: string;
+}
+export interface FinanceEntry {
+    id: FinanceId;
+    entryDate: bigint;
+    paid: boolean;
+    type: Variant_expense_income;
+    amount: bigint;
+    paymentMethods: Array<PaymentMethod>;
+}
+export interface ServiceOrder {
+    id: OrderId;
+    status: string;
+    entryDate: bigint;
+    partsUsed: Array<PartId>;
+    partCost: bigint;
+    reportedIssue: string;
+    deliveryDate?: bigint;
+    totalCost: bigint;
+    diagnosis: string;
+    deviceId: DeviceId;
+    laborCost: bigint;
+    serviceSummary: string;
+}
+export type FinanceId = string;
+export interface CompanySettings {
+    logo?: ExternalBlob;
+    name: string;
+    templateMsg: string;
+    contactNumber: string;
+}
+export type OrderId = bigint;
+export interface UserProfile {
+    name: string;
+    role: string;
+    email: string;
+}
+export enum PaymentMethod {
+    pix = "pix",
+    card = "card",
+    cash = "cash",
+    transfer = "transfer"
+}
+export enum UserRole {
+    admin = "admin",
+    user = "user",
+    guest = "guest"
+}
+export enum Variant_expense_income {
+    expense = "expense",
+    income = "income"
+}
+export interface backendInterface {
+    _caffeineStorageBlobIsLive(hash: Uint8Array): Promise<boolean>;
+    _caffeineStorageBlobsToDelete(): Promise<Array<Uint8Array>>;
+    _caffeineStorageConfirmBlobDeletion(blobs: Array<Uint8Array>): Promise<void>;
+    _caffeineStorageCreateCertificate(blobHash: string): Promise<_CaffeineStorageCreateCertificateResult>;
+    _caffeineStorageRefillCashier(refillInformation: _CaffeineStorageRefillInformation | null): Promise<_CaffeineStorageRefillResult>;
+    _caffeineStorageUpdateGatewayPrincipals(): Promise<void>;
+    _initializeAccessControlWithSecret(userSecret: string): Promise<void>;
+    assignCallerUserRole(user: Principal, role: UserRole): Promise<void>;
+    assignUserRole(user: Principal, role: string): Promise<void>;
+    decrementPartStock(partId: PartId, quantity: bigint): Promise<void>;
+    getAllDevices(): Promise<Array<Device>>;
+    getAllFinances(): Promise<Array<FinanceEntry>>;
+    getAllParts(): Promise<Array<Part>>;
+    getCallerUserProfile(): Promise<UserProfile | null>;
+    getCallerUserRole(): Promise<UserRole>;
+    getCompletedServiceOrdersCount(): Promise<bigint>;
+    getCurrentMonthRevenue(): Promise<bigint>;
+    getDailyFinanceReport(day: bigint): Promise<DailyFinanceReport>;
+    getDevice(id: DeviceId): Promise<Device | null>;
+    getDevicesWaitingForPartsCount(): Promise<bigint>;
+    getLowStockInventory(): Promise<Array<Part>>;
+    getMonthlyRevenueChart(): Promise<Array<[bigint, bigint]>>;
+    getOpenServiceOrdersCount(): Promise<bigint>;
+    getPart(id: PartId): Promise<Part | null>;
+    getServiceOrder(id: OrderId): Promise<ServiceOrder | null>;
+    getSettings(): Promise<CompanySettings | null>;
+    getUserProfile(user: Principal): Promise<UserProfile | null>;
+    isCallerAdmin(): Promise<boolean>;
+    saveCallerUserProfile(profile: UserProfile): Promise<void>;
+    saveDevice(deviceId: DeviceId, device: Device): Promise<void>;
+    saveFinanceEntry(entry: FinanceEntry): Promise<void>;
+    savePart(part: Part): Promise<void>;
+    saveServiceOrder(order: ServiceOrder): Promise<OrderId>;
+    saveSettings(newSettings: CompanySettings): Promise<void>;
+}
+import type { CompanySettings as _CompanySettings, Device as _Device, DeviceId as _DeviceId, ExternalBlob as _ExternalBlob, FinanceEntry as _FinanceEntry, FinanceId as _FinanceId, OrderId as _OrderId, Part as _Part, PartId as _PartId, PaymentMethod as _PaymentMethod, ServiceOrder as _ServiceOrder, UserProfile as _UserProfile, UserRole as _UserRole, _CaffeineStorageRefillInformation as __CaffeineStorageRefillInformation, _CaffeineStorageRefillResult as __CaffeineStorageRefillResult } from "./declarations/backend.did.d.ts";
 export class Backend implements backendInterface {
     constructor(private actor: ActorSubclass<_SERVICE>, private _uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, private _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, private processError?: (error: unknown) => never){}
-    async ping(): Promise<boolean> {
+    async _caffeineStorageBlobIsLive(arg0: Uint8Array): Promise<boolean> {
         if (this.processError) {
             try {
-                const result = await this.actor.ping();
+                const result = await this.actor._caffeineStorageBlobIsLive(arg0);
                 return result;
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.ping();
+            const result = await this.actor._caffeineStorageBlobIsLive(arg0);
             return result;
         }
     }
+    async _caffeineStorageBlobsToDelete(): Promise<Array<Uint8Array>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor._caffeineStorageBlobsToDelete();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor._caffeineStorageBlobsToDelete();
+            return result;
+        }
+    }
+    async _caffeineStorageConfirmBlobDeletion(arg0: Array<Uint8Array>): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor._caffeineStorageConfirmBlobDeletion(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor._caffeineStorageConfirmBlobDeletion(arg0);
+            return result;
+        }
+    }
+    async _caffeineStorageCreateCertificate(arg0: string): Promise<_CaffeineStorageCreateCertificateResult> {
+        if (this.processError) {
+            try {
+                const result = await this.actor._caffeineStorageCreateCertificate(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor._caffeineStorageCreateCertificate(arg0);
+            return result;
+        }
+    }
+    async _caffeineStorageRefillCashier(arg0: _CaffeineStorageRefillInformation | null): Promise<_CaffeineStorageRefillResult> {
+        if (this.processError) {
+            try {
+                const result = await this.actor._caffeineStorageRefillCashier(to_candid_opt_n1(this._uploadFile, this._downloadFile, arg0));
+                return from_candid__CaffeineStorageRefillResult_n4(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor._caffeineStorageRefillCashier(to_candid_opt_n1(this._uploadFile, this._downloadFile, arg0));
+            return from_candid__CaffeineStorageRefillResult_n4(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async _caffeineStorageUpdateGatewayPrincipals(): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor._caffeineStorageUpdateGatewayPrincipals();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor._caffeineStorageUpdateGatewayPrincipals();
+            return result;
+        }
+    }
+    async _initializeAccessControlWithSecret(arg0: string): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor._initializeAccessControlWithSecret(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor._initializeAccessControlWithSecret(arg0);
+            return result;
+        }
+    }
+    async assignCallerUserRole(arg0: Principal, arg1: UserRole): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.assignCallerUserRole(arg0, to_candid_UserRole_n8(this._uploadFile, this._downloadFile, arg1));
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.assignCallerUserRole(arg0, to_candid_UserRole_n8(this._uploadFile, this._downloadFile, arg1));
+            return result;
+        }
+    }
+    async assignUserRole(arg0: Principal, arg1: string): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.assignUserRole(arg0, arg1);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.assignUserRole(arg0, arg1);
+            return result;
+        }
+    }
+    async decrementPartStock(arg0: PartId, arg1: bigint): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.decrementPartStock(arg0, arg1);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.decrementPartStock(arg0, arg1);
+            return result;
+        }
+    }
+    async getAllDevices(): Promise<Array<Device>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getAllDevices();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getAllDevices();
+            return result;
+        }
+    }
+    async getAllFinances(): Promise<Array<FinanceEntry>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getAllFinances();
+                return from_candid_vec_n10(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getAllFinances();
+            return from_candid_vec_n10(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getAllParts(): Promise<Array<Part>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getAllParts();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getAllParts();
+            return result;
+        }
+    }
+    async getCallerUserProfile(): Promise<UserProfile | null> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getCallerUserProfile();
+                return from_candid_opt_n17(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getCallerUserProfile();
+            return from_candid_opt_n17(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getCallerUserRole(): Promise<UserRole> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getCallerUserRole();
+                return from_candid_UserRole_n18(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getCallerUserRole();
+            return from_candid_UserRole_n18(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getCompletedServiceOrdersCount(): Promise<bigint> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getCompletedServiceOrdersCount();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getCompletedServiceOrdersCount();
+            return result;
+        }
+    }
+    async getCurrentMonthRevenue(): Promise<bigint> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getCurrentMonthRevenue();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getCurrentMonthRevenue();
+            return result;
+        }
+    }
+    async getDailyFinanceReport(arg0: bigint): Promise<DailyFinanceReport> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getDailyFinanceReport(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getDailyFinanceReport(arg0);
+            return result;
+        }
+    }
+    async getDevice(arg0: DeviceId): Promise<Device | null> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getDevice(arg0);
+                return from_candid_opt_n20(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getDevice(arg0);
+            return from_candid_opt_n20(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getDevicesWaitingForPartsCount(): Promise<bigint> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getDevicesWaitingForPartsCount();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getDevicesWaitingForPartsCount();
+            return result;
+        }
+    }
+    async getLowStockInventory(): Promise<Array<Part>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getLowStockInventory();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getLowStockInventory();
+            return result;
+        }
+    }
+    async getMonthlyRevenueChart(): Promise<Array<[bigint, bigint]>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getMonthlyRevenueChart();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getMonthlyRevenueChart();
+            return result;
+        }
+    }
+    async getOpenServiceOrdersCount(): Promise<bigint> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getOpenServiceOrdersCount();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getOpenServiceOrdersCount();
+            return result;
+        }
+    }
+    async getPart(arg0: PartId): Promise<Part | null> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getPart(arg0);
+                return from_candid_opt_n21(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getPart(arg0);
+            return from_candid_opt_n21(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getServiceOrder(arg0: OrderId): Promise<ServiceOrder | null> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getServiceOrder(arg0);
+                return from_candid_opt_n22(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getServiceOrder(arg0);
+            return from_candid_opt_n22(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getSettings(): Promise<CompanySettings | null> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getSettings();
+                return from_candid_opt_n26(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getSettings();
+            return from_candid_opt_n26(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getUserProfile(arg0: Principal): Promise<UserProfile | null> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getUserProfile(arg0);
+                return from_candid_opt_n17(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getUserProfile(arg0);
+            return from_candid_opt_n17(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async isCallerAdmin(): Promise<boolean> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.isCallerAdmin();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.isCallerAdmin();
+            return result;
+        }
+    }
+    async saveCallerUserProfile(arg0: UserProfile): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.saveCallerUserProfile(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.saveCallerUserProfile(arg0);
+            return result;
+        }
+    }
+    async saveDevice(arg0: DeviceId, arg1: Device): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.saveDevice(arg0, arg1);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.saveDevice(arg0, arg1);
+            return result;
+        }
+    }
+    async saveFinanceEntry(arg0: FinanceEntry): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.saveFinanceEntry(to_candid_FinanceEntry_n31(this._uploadFile, this._downloadFile, arg0));
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.saveFinanceEntry(to_candid_FinanceEntry_n31(this._uploadFile, this._downloadFile, arg0));
+            return result;
+        }
+    }
+    async savePart(arg0: Part): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.savePart(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.savePart(arg0);
+            return result;
+        }
+    }
+    async saveServiceOrder(arg0: ServiceOrder): Promise<OrderId> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.saveServiceOrder(to_candid_ServiceOrder_n37(this._uploadFile, this._downloadFile, arg0));
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.saveServiceOrder(to_candid_ServiceOrder_n37(this._uploadFile, this._downloadFile, arg0));
+            return result;
+        }
+    }
+    async saveSettings(arg0: CompanySettings): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.saveSettings(await to_candid_CompanySettings_n39(this._uploadFile, this._downloadFile, arg0));
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.saveSettings(await to_candid_CompanySettings_n39(this._uploadFile, this._downloadFile, arg0));
+            return result;
+        }
+    }
+}
+async function from_candid_CompanySettings_n27(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _CompanySettings): Promise<CompanySettings> {
+    return await from_candid_record_n28(_uploadFile, _downloadFile, value);
+}
+async function from_candid_ExternalBlob_n30(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _ExternalBlob): Promise<ExternalBlob> {
+    return await _downloadFile(value);
+}
+function from_candid_FinanceEntry_n11(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _FinanceEntry): FinanceEntry {
+    return from_candid_record_n12(_uploadFile, _downloadFile, value);
+}
+function from_candid_PaymentMethod_n15(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _PaymentMethod): PaymentMethod {
+    return from_candid_variant_n16(_uploadFile, _downloadFile, value);
+}
+function from_candid_ServiceOrder_n23(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _ServiceOrder): ServiceOrder {
+    return from_candid_record_n24(_uploadFile, _downloadFile, value);
+}
+function from_candid_UserRole_n18(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _UserRole): UserRole {
+    return from_candid_variant_n19(_uploadFile, _downloadFile, value);
+}
+function from_candid__CaffeineStorageRefillResult_n4(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: __CaffeineStorageRefillResult): _CaffeineStorageRefillResult {
+    return from_candid_record_n5(_uploadFile, _downloadFile, value);
+}
+function from_candid_opt_n17(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_UserProfile]): UserProfile | null {
+    return value.length === 0 ? null : value[0];
+}
+function from_candid_opt_n20(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_Device]): Device | null {
+    return value.length === 0 ? null : value[0];
+}
+function from_candid_opt_n21(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_Part]): Part | null {
+    return value.length === 0 ? null : value[0];
+}
+function from_candid_opt_n22(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_ServiceOrder]): ServiceOrder | null {
+    return value.length === 0 ? null : from_candid_ServiceOrder_n23(_uploadFile, _downloadFile, value[0]);
+}
+function from_candid_opt_n25(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [bigint]): bigint | null {
+    return value.length === 0 ? null : value[0];
+}
+async function from_candid_opt_n26(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_CompanySettings]): Promise<CompanySettings | null> {
+    return value.length === 0 ? null : await from_candid_CompanySettings_n27(_uploadFile, _downloadFile, value[0]);
+}
+async function from_candid_opt_n29(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_ExternalBlob]): Promise<ExternalBlob | null> {
+    return value.length === 0 ? null : await from_candid_ExternalBlob_n30(_uploadFile, _downloadFile, value[0]);
+}
+function from_candid_opt_n6(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [boolean]): boolean | null {
+    return value.length === 0 ? null : value[0];
+}
+function from_candid_opt_n7(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [bigint]): bigint | null {
+    return value.length === 0 ? null : value[0];
+}
+function from_candid_record_n12(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    id: _FinanceId;
+    entryDate: bigint;
+    paid: boolean;
+    type: {
+        expense: null;
+    } | {
+        income: null;
+    };
+    amount: bigint;
+    paymentMethods: Array<_PaymentMethod>;
+}): {
+    id: FinanceId;
+    entryDate: bigint;
+    paid: boolean;
+    type: Variant_expense_income;
+    amount: bigint;
+    paymentMethods: Array<PaymentMethod>;
+} {
+    return {
+        id: value.id,
+        entryDate: value.entryDate,
+        paid: value.paid,
+        type: from_candid_variant_n13(_uploadFile, _downloadFile, value.type),
+        amount: value.amount,
+        paymentMethods: from_candid_vec_n14(_uploadFile, _downloadFile, value.paymentMethods)
+    };
+}
+function from_candid_record_n24(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    id: _OrderId;
+    status: string;
+    entryDate: bigint;
+    partsUsed: Array<_PartId>;
+    partCost: bigint;
+    reportedIssue: string;
+    deliveryDate: [] | [bigint];
+    totalCost: bigint;
+    diagnosis: string;
+    deviceId: _DeviceId;
+    laborCost: bigint;
+    serviceSummary: string;
+}): {
+    id: OrderId;
+    status: string;
+    entryDate: bigint;
+    partsUsed: Array<PartId>;
+    partCost: bigint;
+    reportedIssue: string;
+    deliveryDate?: bigint;
+    totalCost: bigint;
+    diagnosis: string;
+    deviceId: DeviceId;
+    laborCost: bigint;
+    serviceSummary: string;
+} {
+    return {
+        id: value.id,
+        status: value.status,
+        entryDate: value.entryDate,
+        partsUsed: value.partsUsed,
+        partCost: value.partCost,
+        reportedIssue: value.reportedIssue,
+        deliveryDate: record_opt_to_undefined(from_candid_opt_n25(_uploadFile, _downloadFile, value.deliveryDate)),
+        totalCost: value.totalCost,
+        diagnosis: value.diagnosis,
+        deviceId: value.deviceId,
+        laborCost: value.laborCost,
+        serviceSummary: value.serviceSummary
+    };
+}
+async function from_candid_record_n28(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    logo: [] | [_ExternalBlob];
+    name: string;
+    templateMsg: string;
+    contactNumber: string;
+}): Promise<{
+    logo?: ExternalBlob;
+    name: string;
+    templateMsg: string;
+    contactNumber: string;
+}> {
+    return {
+        logo: record_opt_to_undefined(await from_candid_opt_n29(_uploadFile, _downloadFile, value.logo)),
+        name: value.name,
+        templateMsg: value.templateMsg,
+        contactNumber: value.contactNumber
+    };
+}
+function from_candid_record_n5(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    success: [] | [boolean];
+    topped_up_amount: [] | [bigint];
+}): {
+    success?: boolean;
+    topped_up_amount?: bigint;
+} {
+    return {
+        success: record_opt_to_undefined(from_candid_opt_n6(_uploadFile, _downloadFile, value.success)),
+        topped_up_amount: record_opt_to_undefined(from_candid_opt_n7(_uploadFile, _downloadFile, value.topped_up_amount))
+    };
+}
+function from_candid_variant_n13(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    expense: null;
+} | {
+    income: null;
+}): Variant_expense_income {
+    return "expense" in value ? Variant_expense_income.expense : "income" in value ? Variant_expense_income.income : value;
+}
+function from_candid_variant_n16(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    pix: null;
+} | {
+    card: null;
+} | {
+    cash: null;
+} | {
+    transfer: null;
+}): PaymentMethod {
+    return "pix" in value ? PaymentMethod.pix : "card" in value ? PaymentMethod.card : "cash" in value ? PaymentMethod.cash : "transfer" in value ? PaymentMethod.transfer : value;
+}
+function from_candid_variant_n19(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    admin: null;
+} | {
+    user: null;
+} | {
+    guest: null;
+}): UserRole {
+    return "admin" in value ? UserRole.admin : "user" in value ? UserRole.user : "guest" in value ? UserRole.guest : value;
+}
+function from_candid_vec_n10(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_FinanceEntry>): Array<FinanceEntry> {
+    return value.map((x)=>from_candid_FinanceEntry_n11(_uploadFile, _downloadFile, x));
+}
+function from_candid_vec_n14(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_PaymentMethod>): Array<PaymentMethod> {
+    return value.map((x)=>from_candid_PaymentMethod_n15(_uploadFile, _downloadFile, x));
+}
+async function to_candid_CompanySettings_n39(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: CompanySettings): Promise<_CompanySettings> {
+    return await to_candid_record_n40(_uploadFile, _downloadFile, value);
+}
+async function to_candid_ExternalBlob_n41(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: ExternalBlob): Promise<_ExternalBlob> {
+    return await _uploadFile(value);
+}
+function to_candid_FinanceEntry_n31(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: FinanceEntry): _FinanceEntry {
+    return to_candid_record_n32(_uploadFile, _downloadFile, value);
+}
+function to_candid_PaymentMethod_n35(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: PaymentMethod): _PaymentMethod {
+    return to_candid_variant_n36(_uploadFile, _downloadFile, value);
+}
+function to_candid_ServiceOrder_n37(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: ServiceOrder): _ServiceOrder {
+    return to_candid_record_n38(_uploadFile, _downloadFile, value);
+}
+function to_candid_UserRole_n8(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: UserRole): _UserRole {
+    return to_candid_variant_n9(_uploadFile, _downloadFile, value);
+}
+function to_candid__CaffeineStorageRefillInformation_n2(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _CaffeineStorageRefillInformation): __CaffeineStorageRefillInformation {
+    return to_candid_record_n3(_uploadFile, _downloadFile, value);
+}
+function to_candid_opt_n1(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _CaffeineStorageRefillInformation | null): [] | [__CaffeineStorageRefillInformation] {
+    return value === null ? candid_none() : candid_some(to_candid__CaffeineStorageRefillInformation_n2(_uploadFile, _downloadFile, value));
+}
+function to_candid_record_n3(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    proposed_top_up_amount?: bigint;
+}): {
+    proposed_top_up_amount: [] | [bigint];
+} {
+    return {
+        proposed_top_up_amount: value.proposed_top_up_amount ? candid_some(value.proposed_top_up_amount) : candid_none()
+    };
+}
+function to_candid_record_n32(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    id: FinanceId;
+    entryDate: bigint;
+    paid: boolean;
+    type: Variant_expense_income;
+    amount: bigint;
+    paymentMethods: Array<PaymentMethod>;
+}): {
+    id: _FinanceId;
+    entryDate: bigint;
+    paid: boolean;
+    type: {
+        expense: null;
+    } | {
+        income: null;
+    };
+    amount: bigint;
+    paymentMethods: Array<_PaymentMethod>;
+} {
+    return {
+        id: value.id,
+        entryDate: value.entryDate,
+        paid: value.paid,
+        type: to_candid_variant_n33(_uploadFile, _downloadFile, value.type),
+        amount: value.amount,
+        paymentMethods: to_candid_vec_n34(_uploadFile, _downloadFile, value.paymentMethods)
+    };
+}
+function to_candid_record_n38(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    id: OrderId;
+    status: string;
+    entryDate: bigint;
+    partsUsed: Array<PartId>;
+    partCost: bigint;
+    reportedIssue: string;
+    deliveryDate?: bigint;
+    totalCost: bigint;
+    diagnosis: string;
+    deviceId: DeviceId;
+    laborCost: bigint;
+    serviceSummary: string;
+}): {
+    id: _OrderId;
+    status: string;
+    entryDate: bigint;
+    partsUsed: Array<_PartId>;
+    partCost: bigint;
+    reportedIssue: string;
+    deliveryDate: [] | [bigint];
+    totalCost: bigint;
+    diagnosis: string;
+    deviceId: _DeviceId;
+    laborCost: bigint;
+    serviceSummary: string;
+} {
+    return {
+        id: value.id,
+        status: value.status,
+        entryDate: value.entryDate,
+        partsUsed: value.partsUsed,
+        partCost: value.partCost,
+        reportedIssue: value.reportedIssue,
+        deliveryDate: value.deliveryDate ? candid_some(value.deliveryDate) : candid_none(),
+        totalCost: value.totalCost,
+        diagnosis: value.diagnosis,
+        deviceId: value.deviceId,
+        laborCost: value.laborCost,
+        serviceSummary: value.serviceSummary
+    };
+}
+async function to_candid_record_n40(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    logo?: ExternalBlob;
+    name: string;
+    templateMsg: string;
+    contactNumber: string;
+}): Promise<{
+    logo: [] | [_ExternalBlob];
+    name: string;
+    templateMsg: string;
+    contactNumber: string;
+}> {
+    return {
+        logo: value.logo ? candid_some(await to_candid_ExternalBlob_n41(_uploadFile, _downloadFile, value.logo)) : candid_none(),
+        name: value.name,
+        templateMsg: value.templateMsg,
+        contactNumber: value.contactNumber
+    };
+}
+function to_candid_variant_n33(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Variant_expense_income): {
+    expense: null;
+} | {
+    income: null;
+} {
+    return value == Variant_expense_income.expense ? {
+        expense: null
+    } : value == Variant_expense_income.income ? {
+        income: null
+    } : value;
+}
+function to_candid_variant_n36(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: PaymentMethod): {
+    pix: null;
+} | {
+    card: null;
+} | {
+    cash: null;
+} | {
+    transfer: null;
+} {
+    return value == PaymentMethod.pix ? {
+        pix: null
+    } : value == PaymentMethod.card ? {
+        card: null
+    } : value == PaymentMethod.cash ? {
+        cash: null
+    } : value == PaymentMethod.transfer ? {
+        transfer: null
+    } : value;
+}
+function to_candid_variant_n9(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: UserRole): {
+    admin: null;
+} | {
+    user: null;
+} | {
+    guest: null;
+} {
+    return value == UserRole.admin ? {
+        admin: null
+    } : value == UserRole.user ? {
+        user: null
+    } : value == UserRole.guest ? {
+        guest: null
+    } : value;
+}
+function to_candid_vec_n34(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<PaymentMethod>): Array<_PaymentMethod> {
+    return value.map((x)=>to_candid_PaymentMethod_n35(_uploadFile, _downloadFile, x));
 }
 export interface CreateActorOptions {
     agent?: Agent;

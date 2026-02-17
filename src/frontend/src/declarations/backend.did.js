@@ -8,14 +8,320 @@
 
 import { IDL } from '@icp-sdk/core/candid';
 
+export const _CaffeineStorageCreateCertificateResult = IDL.Record({
+  'method' : IDL.Text,
+  'blob_hash' : IDL.Text,
+});
+export const _CaffeineStorageRefillInformation = IDL.Record({
+  'proposed_top_up_amount' : IDL.Opt(IDL.Nat),
+});
+export const _CaffeineStorageRefillResult = IDL.Record({
+  'success' : IDL.Opt(IDL.Bool),
+  'topped_up_amount' : IDL.Opt(IDL.Nat),
+});
+export const UserRole = IDL.Variant({
+  'admin' : IDL.Null,
+  'user' : IDL.Null,
+  'guest' : IDL.Null,
+});
+export const PartId = IDL.Text;
+export const DeviceId = IDL.Text;
+export const Device = IDL.Record({
+  'id' : DeviceId,
+  'model' : IDL.Text,
+  'accessories' : IDL.Vec(IDL.Text),
+  'owner' : IDL.Text,
+  'notes' : IDL.Text,
+  'physicalCondition' : IDL.Text,
+  'brand' : IDL.Text,
+});
+export const FinanceId = IDL.Text;
+export const PaymentMethod = IDL.Variant({
+  'pix' : IDL.Null,
+  'card' : IDL.Null,
+  'cash' : IDL.Null,
+  'transfer' : IDL.Null,
+});
+export const FinanceEntry = IDL.Record({
+  'id' : FinanceId,
+  'entryDate' : IDL.Int,
+  'paid' : IDL.Bool,
+  'type' : IDL.Variant({ 'expense' : IDL.Null, 'income' : IDL.Null }),
+  'amount' : IDL.Nat,
+  'paymentMethods' : IDL.Vec(PaymentMethod),
+});
+export const Part = IDL.Record({
+  'id' : PartId,
+  'purchasePrice' : IDL.Nat,
+  'supplier' : IDL.Text,
+  'name' : IDL.Text,
+  'quantity' : IDL.Nat,
+  'salePrice' : IDL.Nat,
+  'brand' : IDL.Text,
+});
+export const UserProfile = IDL.Record({
+  'name' : IDL.Text,
+  'role' : IDL.Text,
+  'email' : IDL.Text,
+});
+export const DailyFinanceReport = IDL.Record({
+  'totalTransfer' : IDL.Nat,
+  'totalCard' : IDL.Nat,
+  'totalCash' : IDL.Nat,
+  'totalPix' : IDL.Nat,
+  'totalExpenses' : IDL.Nat,
+  'totalIncomes' : IDL.Nat,
+});
+export const OrderId = IDL.Nat;
+export const ServiceOrder = IDL.Record({
+  'id' : OrderId,
+  'status' : IDL.Text,
+  'entryDate' : IDL.Int,
+  'partsUsed' : IDL.Vec(PartId),
+  'partCost' : IDL.Nat,
+  'reportedIssue' : IDL.Text,
+  'deliveryDate' : IDL.Opt(IDL.Int),
+  'totalCost' : IDL.Nat,
+  'diagnosis' : IDL.Text,
+  'deviceId' : DeviceId,
+  'laborCost' : IDL.Nat,
+  'serviceSummary' : IDL.Text,
+});
+export const ExternalBlob = IDL.Vec(IDL.Nat8);
+export const CompanySettings = IDL.Record({
+  'logo' : IDL.Opt(ExternalBlob),
+  'name' : IDL.Text,
+  'templateMsg' : IDL.Text,
+  'contactNumber' : IDL.Text,
+});
+
 export const idlService = IDL.Service({
-  'ping' : IDL.Func([], [IDL.Bool], []),
+  '_caffeineStorageBlobIsLive' : IDL.Func(
+      [IDL.Vec(IDL.Nat8)],
+      [IDL.Bool],
+      ['query'],
+    ),
+  '_caffeineStorageBlobsToDelete' : IDL.Func(
+      [],
+      [IDL.Vec(IDL.Vec(IDL.Nat8))],
+      ['query'],
+    ),
+  '_caffeineStorageConfirmBlobDeletion' : IDL.Func(
+      [IDL.Vec(IDL.Vec(IDL.Nat8))],
+      [],
+      [],
+    ),
+  '_caffeineStorageCreateCertificate' : IDL.Func(
+      [IDL.Text],
+      [_CaffeineStorageCreateCertificateResult],
+      [],
+    ),
+  '_caffeineStorageRefillCashier' : IDL.Func(
+      [IDL.Opt(_CaffeineStorageRefillInformation)],
+      [_CaffeineStorageRefillResult],
+      [],
+    ),
+  '_caffeineStorageUpdateGatewayPrincipals' : IDL.Func([], [], []),
+  '_initializeAccessControlWithSecret' : IDL.Func([IDL.Text], [], []),
+  'assignCallerUserRole' : IDL.Func([IDL.Principal, UserRole], [], []),
+  'assignUserRole' : IDL.Func([IDL.Principal, IDL.Text], [], []),
+  'decrementPartStock' : IDL.Func([PartId, IDL.Nat], [], []),
+  'getAllDevices' : IDL.Func([], [IDL.Vec(Device)], ['query']),
+  'getAllFinances' : IDL.Func([], [IDL.Vec(FinanceEntry)], ['query']),
+  'getAllParts' : IDL.Func([], [IDL.Vec(Part)], ['query']),
+  'getCallerUserProfile' : IDL.Func([], [IDL.Opt(UserProfile)], ['query']),
+  'getCallerUserRole' : IDL.Func([], [UserRole], ['query']),
+  'getCompletedServiceOrdersCount' : IDL.Func([], [IDL.Nat], ['query']),
+  'getCurrentMonthRevenue' : IDL.Func([], [IDL.Nat], ['query']),
+  'getDailyFinanceReport' : IDL.Func(
+      [IDL.Int],
+      [DailyFinanceReport],
+      ['query'],
+    ),
+  'getDevice' : IDL.Func([DeviceId], [IDL.Opt(Device)], ['query']),
+  'getDevicesWaitingForPartsCount' : IDL.Func([], [IDL.Nat], ['query']),
+  'getLowStockInventory' : IDL.Func([], [IDL.Vec(Part)], ['query']),
+  'getMonthlyRevenueChart' : IDL.Func(
+      [],
+      [IDL.Vec(IDL.Tuple(IDL.Nat, IDL.Nat))],
+      ['query'],
+    ),
+  'getOpenServiceOrdersCount' : IDL.Func([], [IDL.Nat], ['query']),
+  'getPart' : IDL.Func([PartId], [IDL.Opt(Part)], ['query']),
+  'getServiceOrder' : IDL.Func([OrderId], [IDL.Opt(ServiceOrder)], ['query']),
+  'getSettings' : IDL.Func([], [IDL.Opt(CompanySettings)], ['query']),
+  'getUserProfile' : IDL.Func(
+      [IDL.Principal],
+      [IDL.Opt(UserProfile)],
+      ['query'],
+    ),
+  'isCallerAdmin' : IDL.Func([], [IDL.Bool], ['query']),
+  'saveCallerUserProfile' : IDL.Func([UserProfile], [], []),
+  'saveDevice' : IDL.Func([DeviceId, Device], [], []),
+  'saveFinanceEntry' : IDL.Func([FinanceEntry], [], []),
+  'savePart' : IDL.Func([Part], [], []),
+  'saveServiceOrder' : IDL.Func([ServiceOrder], [OrderId], []),
+  'saveSettings' : IDL.Func([CompanySettings], [], []),
 });
 
 export const idlInitArgs = [];
 
 export const idlFactory = ({ IDL }) => {
-  return IDL.Service({ 'ping' : IDL.Func([], [IDL.Bool], []) });
+  const _CaffeineStorageCreateCertificateResult = IDL.Record({
+    'method' : IDL.Text,
+    'blob_hash' : IDL.Text,
+  });
+  const _CaffeineStorageRefillInformation = IDL.Record({
+    'proposed_top_up_amount' : IDL.Opt(IDL.Nat),
+  });
+  const _CaffeineStorageRefillResult = IDL.Record({
+    'success' : IDL.Opt(IDL.Bool),
+    'topped_up_amount' : IDL.Opt(IDL.Nat),
+  });
+  const UserRole = IDL.Variant({
+    'admin' : IDL.Null,
+    'user' : IDL.Null,
+    'guest' : IDL.Null,
+  });
+  const PartId = IDL.Text;
+  const DeviceId = IDL.Text;
+  const Device = IDL.Record({
+    'id' : DeviceId,
+    'model' : IDL.Text,
+    'accessories' : IDL.Vec(IDL.Text),
+    'owner' : IDL.Text,
+    'notes' : IDL.Text,
+    'physicalCondition' : IDL.Text,
+    'brand' : IDL.Text,
+  });
+  const FinanceId = IDL.Text;
+  const PaymentMethod = IDL.Variant({
+    'pix' : IDL.Null,
+    'card' : IDL.Null,
+    'cash' : IDL.Null,
+    'transfer' : IDL.Null,
+  });
+  const FinanceEntry = IDL.Record({
+    'id' : FinanceId,
+    'entryDate' : IDL.Int,
+    'paid' : IDL.Bool,
+    'type' : IDL.Variant({ 'expense' : IDL.Null, 'income' : IDL.Null }),
+    'amount' : IDL.Nat,
+    'paymentMethods' : IDL.Vec(PaymentMethod),
+  });
+  const Part = IDL.Record({
+    'id' : PartId,
+    'purchasePrice' : IDL.Nat,
+    'supplier' : IDL.Text,
+    'name' : IDL.Text,
+    'quantity' : IDL.Nat,
+    'salePrice' : IDL.Nat,
+    'brand' : IDL.Text,
+  });
+  const UserProfile = IDL.Record({
+    'name' : IDL.Text,
+    'role' : IDL.Text,
+    'email' : IDL.Text,
+  });
+  const DailyFinanceReport = IDL.Record({
+    'totalTransfer' : IDL.Nat,
+    'totalCard' : IDL.Nat,
+    'totalCash' : IDL.Nat,
+    'totalPix' : IDL.Nat,
+    'totalExpenses' : IDL.Nat,
+    'totalIncomes' : IDL.Nat,
+  });
+  const OrderId = IDL.Nat;
+  const ServiceOrder = IDL.Record({
+    'id' : OrderId,
+    'status' : IDL.Text,
+    'entryDate' : IDL.Int,
+    'partsUsed' : IDL.Vec(PartId),
+    'partCost' : IDL.Nat,
+    'reportedIssue' : IDL.Text,
+    'deliveryDate' : IDL.Opt(IDL.Int),
+    'totalCost' : IDL.Nat,
+    'diagnosis' : IDL.Text,
+    'deviceId' : DeviceId,
+    'laborCost' : IDL.Nat,
+    'serviceSummary' : IDL.Text,
+  });
+  const ExternalBlob = IDL.Vec(IDL.Nat8);
+  const CompanySettings = IDL.Record({
+    'logo' : IDL.Opt(ExternalBlob),
+    'name' : IDL.Text,
+    'templateMsg' : IDL.Text,
+    'contactNumber' : IDL.Text,
+  });
+  
+  return IDL.Service({
+    '_caffeineStorageBlobIsLive' : IDL.Func(
+        [IDL.Vec(IDL.Nat8)],
+        [IDL.Bool],
+        ['query'],
+      ),
+    '_caffeineStorageBlobsToDelete' : IDL.Func(
+        [],
+        [IDL.Vec(IDL.Vec(IDL.Nat8))],
+        ['query'],
+      ),
+    '_caffeineStorageConfirmBlobDeletion' : IDL.Func(
+        [IDL.Vec(IDL.Vec(IDL.Nat8))],
+        [],
+        [],
+      ),
+    '_caffeineStorageCreateCertificate' : IDL.Func(
+        [IDL.Text],
+        [_CaffeineStorageCreateCertificateResult],
+        [],
+      ),
+    '_caffeineStorageRefillCashier' : IDL.Func(
+        [IDL.Opt(_CaffeineStorageRefillInformation)],
+        [_CaffeineStorageRefillResult],
+        [],
+      ),
+    '_caffeineStorageUpdateGatewayPrincipals' : IDL.Func([], [], []),
+    '_initializeAccessControlWithSecret' : IDL.Func([IDL.Text], [], []),
+    'assignCallerUserRole' : IDL.Func([IDL.Principal, UserRole], [], []),
+    'assignUserRole' : IDL.Func([IDL.Principal, IDL.Text], [], []),
+    'decrementPartStock' : IDL.Func([PartId, IDL.Nat], [], []),
+    'getAllDevices' : IDL.Func([], [IDL.Vec(Device)], ['query']),
+    'getAllFinances' : IDL.Func([], [IDL.Vec(FinanceEntry)], ['query']),
+    'getAllParts' : IDL.Func([], [IDL.Vec(Part)], ['query']),
+    'getCallerUserProfile' : IDL.Func([], [IDL.Opt(UserProfile)], ['query']),
+    'getCallerUserRole' : IDL.Func([], [UserRole], ['query']),
+    'getCompletedServiceOrdersCount' : IDL.Func([], [IDL.Nat], ['query']),
+    'getCurrentMonthRevenue' : IDL.Func([], [IDL.Nat], ['query']),
+    'getDailyFinanceReport' : IDL.Func(
+        [IDL.Int],
+        [DailyFinanceReport],
+        ['query'],
+      ),
+    'getDevice' : IDL.Func([DeviceId], [IDL.Opt(Device)], ['query']),
+    'getDevicesWaitingForPartsCount' : IDL.Func([], [IDL.Nat], ['query']),
+    'getLowStockInventory' : IDL.Func([], [IDL.Vec(Part)], ['query']),
+    'getMonthlyRevenueChart' : IDL.Func(
+        [],
+        [IDL.Vec(IDL.Tuple(IDL.Nat, IDL.Nat))],
+        ['query'],
+      ),
+    'getOpenServiceOrdersCount' : IDL.Func([], [IDL.Nat], ['query']),
+    'getPart' : IDL.Func([PartId], [IDL.Opt(Part)], ['query']),
+    'getServiceOrder' : IDL.Func([OrderId], [IDL.Opt(ServiceOrder)], ['query']),
+    'getSettings' : IDL.Func([], [IDL.Opt(CompanySettings)], ['query']),
+    'getUserProfile' : IDL.Func(
+        [IDL.Principal],
+        [IDL.Opt(UserProfile)],
+        ['query'],
+      ),
+    'isCallerAdmin' : IDL.Func([], [IDL.Bool], ['query']),
+    'saveCallerUserProfile' : IDL.Func([UserProfile], [], []),
+    'saveDevice' : IDL.Func([DeviceId, Device], [], []),
+    'saveFinanceEntry' : IDL.Func([FinanceEntry], [], []),
+    'savePart' : IDL.Func([Part], [], []),
+    'saveServiceOrder' : IDL.Func([ServiceOrder], [OrderId], []),
+    'saveSettings' : IDL.Func([CompanySettings], [], []),
+  });
 };
 
 export const init = ({ IDL }) => { return []; };

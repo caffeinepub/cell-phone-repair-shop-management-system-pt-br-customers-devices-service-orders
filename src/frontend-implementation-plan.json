@@ -1,155 +1,408 @@
 {
   "kind": "implementation_plan",
   "version": "1.0",
-  "title": "Stabilize IC + React (Vite) frontend build/deploy by removing env-var reliance and restoring template defaults",
+  "title": "FP Cell Assistência – Frontend modules, navigation, and role-guarded UI",
   "requirements": [
     {
-      "id": "REQ-14",
-      "summary": "Restore a default, stable Internet Computer + React (Vite) frontend configuration so the project builds and deploys without manual steps.",
+      "id": "REQ-22",
+      "summary": "Add a sidebar layout with protected module routes and Internet Identity login gating.",
       "acceptanceCriteria": [
-        "`dfx deploy` (or the platform’s standard deploy command) completes successfully without errors.",
-        "Frontend build completes successfully without requiring any additional local configuration beyond the repo defaults.",
-        "Application loads in the browser after deploy (no blank page, no crash on initial load)."
-      ],
-      "file_operations": [
-        {
-          "path": "frontend/vite.config.ts",
-          "operation": "create",
-          "description": "Create a stable Vite configuration aligned with the default IC + React template, including build-time defines to prevent crashes from Node globals usage (e.g., ensure `process.env` references in frontend code do not break the build/runtime). Use the build-template-react baseline for config conventions. Verify the component's usage instructions before implementing."
-        },
-        {
-          "path": "frontend/src/App.tsx",
-          "operation": "create",
-          "description": "Create a minimal, stable App root component (matching `frontend/src/main.tsx` import) that renders a non-crashing UI and provides a small health check view for backend connectivity. Keep it free of optional integrations. Use the core-infrastructure conventions for backend connectivity. Verify the component's usage instructions before implementing."
-        },
-        {
-          "path": "frontend/src/index.css",
-          "operation": "create",
-          "description": "Add a basic global stylesheet required by `frontend/src/main.tsx` import, using the initial-app template conventions to avoid missing-file build failures. Verify the component's usage instructions before implementing."
-        },
-        {
-          "path": "frontend/index.html",
-          "operation": "modify",
-          "description": "Adjust title/metadata to a simple, stable production setup (avoid misleading/overly specific content) and ensure it matches the default template expectations for deployment."
-        }
-      ]
-    },
-    {
-      "id": "REQ-15",
-      "summary": "Ensure frontend dependencies are stable and compatible by using a consistent lockfile and removing broken/missing dependencies that cause build failures.",
-      "acceptanceCriteria": [
-        "Fresh install + build succeeds in a clean environment (no reliance on previously cached node_modules).",
-        "No missing-module or incompatible-version errors occur during build.",
-        "Dependency configuration remains simple and does not add advanced/optional integrations."
-      ],
-      "file_operations": [
-        {
-          "path": "frontend/package.json",
-          "operation": "create",
-          "description": "Create/standardize the frontend package manifest using the stable build-template-react baseline (Vite + React + TypeScript). Remove/avoid optional or advanced integrations that are not required for core IC deployment. Verify the component's usage instructions before implementing."
-        },
-        {
-          "path": "frontend/package-lock.json",
-          "operation": "create",
-          "description": "Add a consistent lockfile (or adopt the project’s chosen lockfile standard in the frontend folder) to ensure reproducible installs in clean environments."
-        },
-        {
-          "path": "frontend/tsconfig.json",
-          "operation": "create",
-          "description": "Add/standardize TypeScript configuration compatible with the stable Vite + React template to prevent type/build failures in CI/deploy."
-        }
-      ]
-    },
-    {
-      "id": "REQ-16",
-      "summary": "Eliminate required runtime/build-time environment variable reads so the frontend runs safely without a .env file.",
-      "acceptanceCriteria": [
-        "Frontend build succeeds even when no `.env` file is present.",
-        "App startup does not throw errors due to missing environment variables.",
-        "Any optional configuration uses safe fallback values and is not required for core app functionality."
-      ],
-      "file_operations": [
-        {
-          "path": "frontend/src/config.ts",
-          "operation": "create",
-          "description": "Implement a small configuration loader that provides safe defaults when no environment variables are present (e.g., II-related defaults), so imports like `loadConfig()` never throw. Keep defaults production-safe and aligned with the default IC template expectations. Verify the component's usage instructions before implementing."
-        },
-        {
-          "path": "frontend/vite.config.ts",
-          "operation": "modify",
-          "description": "Ensure Vite build-time configuration does not require `.env` and provides safe compile-time defaults for any `process.env.*` reads used by existing immutable code (e.g., `frontend/src/hooks/useInternetIdentity.ts`), preventing build/runtime crashes without a `.env` file."
-        },
-        {
-          "path": "frontend/src/vite-env.d.ts",
-          "operation": "create",
-          "description": "Add minimal type declarations/shims needed for any legacy `process.env` access patterns so TypeScript builds cleanly without requiring Node typings or `.env`."
-        }
-      ]
-    },
-    {
-      "id": "REQ-17",
-      "summary": "Simplify production setup by removing/neutralizing non-essential frontend integrations that complicate deployment.",
-      "acceptanceCriteria": [
-        "No external service configuration is required for the app to run.",
-        "Core features work using only the Internet Computer canister backend and the static frontend build.",
-        "Deployment configuration remains minimal and aligned with the default template approach."
+        "After login, the user can navigate to all modules via a left sidebar.",
+        "When logged out, the app shows a clear call-to-action to sign in and blocks module pages.",
+        "All routes render in production build with no blank screens (ErrorBoundary not triggered during normal navigation)."
       ],
       "file_operations": [
         {
           "path": "frontend/src/App.tsx",
           "operation": "modify",
-          "description": "Keep the UI and initialization minimal: remove/avoid wiring to any external services or optional runtime dependencies, and render a stable baseline view that works with the canister backend only. Use shadcn-ui components only if already available and required for basic layout; keep it optional. Verify the component's usage instructions before implementing."
+          "description": "Replace the current single-screen status UI with a role-aware application shell: header + professional left sidebar + main content area. Implement hash-based routing for the required routes (Dashboard, Customers, Devices, Service Orders, Finance, Inventory, Reports, Settings) and gate all module views behind Internet Identity authentication (show login CTA when logged out). Use shadcn-ui layout primitives (e.g., Button, Card, Alert, etc.) to keep styling consistent. Verify the component's usage instructions before implementing."
         },
         {
-          "path": "frontend/index.html",
-          "operation": "modify",
-          "description": "Remove references in document metadata that imply features/integrations that are not present in the stable deployment (keep it simple and template-aligned)."
+          "path": "frontend/src/components/layout/AppShell.tsx",
+          "operation": "create",
+          "description": "Create a reusable layout component that renders the sidebar navigation, header (company branding + user display), and a content slot. Use shadcn-ui components for sidebar items and responsive layout. Verify the component's usage instructions before implementing."
         },
         {
-          "path": "frontend/package.json",
+          "path": "frontend/src/components/auth/RequireAuth.tsx",
+          "operation": "create",
+          "description": "Create a wrapper component that blocks children when the user is not authenticated (Internet Identity) and shows a clear login call-to-action. Also handle common authorization errors from backend calls by rendering an access denied state. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/auth/AccessDeniedScreen.tsx",
+          "operation": "create",
+          "description": "Create a dedicated access denied screen used when the current role does not have permission to access a module, consistent with the selected authorization component’s frontend guidance. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/hooks/useRole.ts",
+          "operation": "create",
+          "description": "Add a React Query hook that reads the current caller role/profile (for display and UI gating) using backend functions already exposed via the actor. Ensure role/profile queries are disabled until the actor is ready and cleared on logout (App triggers queryClient.clear() on logout)."
+        },
+        {
+          "path": "frontend/src/backend.idl.ts",
           "operation": "modify",
-          "description": "Remove/avoid dependencies that imply advanced integrations not required for IC deployment; keep a minimal stable set consistent with build-template-react. Verify the component's usage instructions before implementing."
+          "description": "Update the frontend Candid IDL declaration to include the backend capabilities used by the new navigation-protected modules (role, profile, dashboard metrics, devices, service orders, finance, inventory, reports, settings, and blob/logo support), beyond the existing ping method. Keep method names consistent with the actor typing used in the frontend."
         }
       ]
     },
     {
-      "id": "REQ-19",
-      "summary": "Validate and fix frontend navigation and backend API integration so primary views render and backend calls succeed with error handling.",
+      "id": "REQ-23",
+      "summary": "Create a data-driven Dashboard with key metrics, monthly revenue chart, and low-stock list.",
       "acceptanceCriteria": [
-        "All main routes load without runtime exceptions (no console errors that break navigation).",
-        "Frontend can successfully call the backend canister in production after deploy (no actor/agent initialization failures).",
-        "Broken links/routes (404 or blank views) are fixed or removed."
+        "Dashboard metrics are computed from backend data (not hardcoded).",
+        "Monthly revenue chart updates when finance/payments data changes.",
+        "Low-stock list shows parts where quantity <= minimum stock."
       ],
       "file_operations": [
+        {
+          "path": "frontend/src/pages/DashboardPage.tsx",
+          "operation": "create",
+          "description": "Implement the Dashboard page UI that fetches and displays: open service orders count, current-month revenue, devices waiting for parts count, completed service orders count, monthly revenue chart, and low-stock inventory list. Use shadcn-ui Card/Alert/Table components to present metrics and lists. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/dashboard/MonthlyRevenueChart.tsx",
+          "operation": "create",
+          "description": "Create a lightweight chart component (SVG-based) to render the monthly revenue series returned by the backend (month -> value). Keep it resilient to empty data and loading states. Use shadcn-ui for container/legend styling. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/hooks/useQueries.ts",
+          "operation": "modify",
+          "description": "Add React Query hooks for dashboard data retrieval (open/completed/waiting-for-parts counts, current-month revenue, monthly revenue series, low-stock inventory list). Ensure queries are only enabled when actor is available and authenticated, and return friendly errors for unauthorized traps."
+        },
         {
           "path": "frontend/src/App.tsx",
           "operation": "modify",
-          "description": "Add minimal navigation structure (only what exists/needed) and include a backend connectivity check using the available backend interface (`ping()`), showing a clear success/error state without crashing. Use the core-infrastructure conventions for backend connection/actor creation. Verify the component's usage instructions before implementing."
-        },
-        {
-          "path": "frontend/src/backend.ts",
-          "operation": "create",
-          "description": "Provide a small, stable frontend backend-connector module that creates/returns an actor/client compatible with the generated `frontend/src/backend.d.ts` interface and supports calling `ping()` from the UI. Use core-infrastructure configuration conventions. Verify the component's usage instructions before implementing."
-        },
-        {
-          "path": "frontend/src/components/ErrorBoundary.tsx",
-          "operation": "create",
-          "description": "Add a lightweight error boundary component to prevent blank screens if a route/view throws, and wrap the App content with it from `frontend/src/App.tsx`. (Do not modify immutable `frontend/src/main.tsx`.)"
+          "description": "Wire DashboardPage into the new routing table as the default authenticated route and add the sidebar navigation item."
         }
       ]
     },
     {
-      "id": "REQ-20",
-      "summary": "Prepare for redeploy by documenting how to obtain and share the live preview URL from the standard deployment process.",
+      "id": "REQ-24",
+      "summary": "Update Device management UI to support linked Customer and new device fields across CRUD views.",
       "acceptanceCriteria": [
-        "A live URL is produced by the deployment process and shared as the preview link.",
-        "Opening the link shows the running application (not an error page)."
+        "Device create/edit forms include customer selection and the new fields.",
+        "Device detail view displays the new fields.",
+        "Existing devices can be migrated/initialized safely (missing new fields get default empty values)."
       ],
       "file_operations": [
         {
-          "path": "frontend/DEPLOYMENT.md",
+          "path": "frontend/src/pages/DevicesPage.tsx",
           "operation": "create",
-          "description": "Document the minimal, default-template deployment steps and where to find the generated live preview URL after deploy (no extra configuration, no `.env` requirements), so the redeploy process is repeatable."
+          "description": "Create a Devices module page that includes: device list, create/edit form, and detail view modal/panel. The form must include customer selection (linked Customer), accessories left, physical condition, and notes in addition to existing brand/model fields. Use shadcn-ui Table, Dialog, Input, Textarea, Select components. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/devices/DeviceForm.tsx",
+          "operation": "create",
+          "description": "Build a reusable DeviceForm that supports create/edit, including customer selection and the new fields. Add safe defaulting in the form layer so missing optional fields render as empty strings/arrays. Use shadcn-ui form inputs. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/hooks/useDevices.ts",
+          "operation": "create",
+          "description": "Add devices-specific hooks for list/get/save operations using the actor, and ensure cache invalidation after saves."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Wire the Devices route into the sidebar navigation and router mapping."
+        }
+      ]
+    },
+    {
+      "id": "REQ-25",
+      "summary": "Enhance Service Orders UI to support new fields (numbers, costs, dates, parts used, cancelation) and consistent totals.",
+      "acceptanceCriteria": [
+        "Creating an OS assigns a unique sequential OS number (no duplicates).",
+        "OS total is calculated automatically as (parts total + labor) and displayed consistently in list/detail views.",
+        "OS can store multiple parts used (each with quantity and unit price) and persists them.",
+        "Entry and delivery dates are stored and displayed; delivery date can be empty until delivered.",
+        "OS can be marked as Canceled and excluded/included in reports per filter selection."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/ServiceOrdersPage.tsx",
+          "operation": "create",
+          "description": "Create the Service Orders module page with a list view (including filters), a create/edit screen, and a detail view. Ensure the UI displays OS number (from backend), reported issue, diagnosis, service performed/summary, parts used, part cost, labor cost, total, entry date, delivery date, and cancelation state. Use shadcn-ui Table, Tabs, Dialog, and form components. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/serviceOrders/ServiceOrderForm.tsx",
+          "operation": "create",
+          "description": "Implement an OS create/edit form that supports selecting a device, entering reported issue/diagnosis/service performed, selecting multiple inventory parts with quantity and unit price, entering labor cost, and showing an automatically computed total in the UI. Keep UI total consistent with backend-returned persisted totals. Use shadcn-ui Select, Input, Table, and Dialog components. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/serviceOrders/PartsUsedEditor.tsx",
+          "operation": "create",
+          "description": "Create an editor component to manage multiple parts used entries (select inventory item + quantity + unit price), including validation messaging and preventing obviously invalid states client-side before submit. Use shadcn-ui components. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/hooks/useServiceOrders.ts",
+          "operation": "create",
+          "description": "Add hooks for listing, fetching, and saving service orders using the actor; include cache invalidation and error normalization (e.g., insufficient stock, unauthorized)."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Wire the Service Orders route into the sidebar navigation and router mapping."
+        }
+      ]
+    },
+    {
+      "id": "REQ-26",
+      "summary": "Update OS status UI to exactly the six allowed statuses and align filters/counts to new meanings.",
+      "acceptanceCriteria": [
+        "Backend rejects any OS status outside the allowed set.",
+        "Frontend status dropdown shows exactly the six statuses (English labels) and saves correctly.",
+        "Dashboard counts (open/completed/waiting parts) match the new status meanings."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/constants/osStatus.ts",
+          "operation": "create",
+          "description": "Define a single source of truth for OS statuses with exactly these English labels: \"In analysis\", \"Waiting for parts\", \"In maintenance\", \"Ready\", \"Delivered\", \"Canceled\". Export helpers for display and filter logic."
+        },
+        {
+          "path": "frontend/src/components/serviceOrders/ServiceOrderForm.tsx",
+          "operation": "modify",
+          "description": "Update the OS status dropdown to use the shared status constant and ensure only the six allowed statuses can be selected/saved. Use shadcn-ui Select. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/ServiceOrdersPage.tsx",
+          "operation": "modify",
+          "description": "Update list filters and chips to use the shared status constant, including the ability to include/exclude Canceled from views."
+        },
+        {
+          "path": "frontend/src/pages/DashboardPage.tsx",
+          "operation": "modify",
+          "description": "Ensure dashboard metric labels and any local status-based grouping match the new status meanings (e.g., open vs completed vs waiting-for-parts)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-27",
+      "summary": "Add OS actions to generate a PDF (print-to-PDF flow) and open a prefilled WhatsApp message via wa.me link.",
+      "acceptanceCriteria": [
+        "From OS detail view, user can click \"Generate PDF\" and download/open a PDF containing OS number, customer, device, dates, status, services, parts, and totals.",
+        "\"Send via WhatsApp\" opens WhatsApp (web or app) via a standard wa.me link with an encoded message including OS number and total.",
+        "No third-party WhatsApp API integration is required for this feature."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/serviceOrders/ServiceOrderActions.tsx",
+          "operation": "create",
+          "description": "Add an actions component for the OS detail view providing: (1) Generate PDF using a printable OS summary view opened in a new window/tab and triggering the browser print dialog (supporting Save as PDF), and (2) Send via WhatsApp using a wa.me link with a URL-encoded summary. Use shadcn-ui Button/DropdownMenu components. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/serviceOrders/ServiceOrderPrintable.tsx",
+          "operation": "create",
+          "description": "Create a printable OS summary layout containing OS number, customer, device, dates, status, services, parts used, and totals; used by the Generate PDF action. Use shadcn-ui typography/layout primitives where appropriate. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/utils/whatsapp.ts",
+          "operation": "create",
+          "description": "Implement a helper to build wa.me links with proper encoding and basic variable substitution for OS summary fields (OS number, customer name, total)."
+        },
+        {
+          "path": "frontend/src/pages/ServiceOrdersPage.tsx",
+          "operation": "modify",
+          "description": "Wire ServiceOrderActions into the OS detail view so the two actions are available from the detail screen."
+        }
+      ]
+    },
+    {
+      "id": "REQ-28",
+      "summary": "Implement Finance module UI with CRUD entries, pending payments workflow, and reporting views (daily/monthly/custom).",
+      "acceptanceCriteria": [
+        "User can create/list/edit/delete finance entries with date, type (income/expense), amount, method, description, and optional OS link.",
+        "Payment method list includes Transfer and is selectable wherever payment method applies.",
+        "Finance report page can show totals grouped by day and by month, and filtered by a date range.",
+        "Pending payments can be flagged and listed separately, and resolved by marking as paid (with date/method)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/FinancePage.tsx",
+          "operation": "create",
+          "description": "Create a Finance module page with tabs/sections for: entries list + create/edit form, pending payments list + resolve action, and report views (daily/monthly/custom date range). Use shadcn-ui Tabs, Table, Dialog, Input, Select, Date inputs, and Alert components. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/finance/FinanceEntryForm.tsx",
+          "operation": "create",
+          "description": "Implement a finance entry form supporting date, type (income/expense), amount, method (Pix, Card, Cash, Transfer), description, optional OS link, and pending/paid status with paid date/method when resolving. Use shadcn-ui form components. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/hooks/useFinance.ts",
+          "operation": "create",
+          "description": "Add hooks for listing, saving, and deleting finance entries (as supported by backend capabilities), plus hooks for report retrieval (daily/monthly/custom period). Ensure cache invalidation on mutations."
+        },
+        {
+          "path": "frontend/src/constants/paymentMethods.ts",
+          "operation": "create",
+          "description": "Define the payment methods list including Pix, Card, Cash, Transfer and export it for reuse across Finance and any other payment-method selectors."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Wire the Finance route into the sidebar navigation and router mapping."
+        }
+      ]
+    },
+    {
+      "id": "REQ-29",
+      "summary": "Implement Inventory module UI (parts CRUD), show low-stock alerts, and reflect stock deduction behavior for OS parts usage.",
+      "acceptanceCriteria": [
+        "Inventory CRUD screens exist and persist all fields.",
+        "Low-stock alert is shown on Inventory and Dashboard when quantity <= minimum stock.",
+        "When an OS is saved with parts used, inventory quantities are deducted accordingly; editing/removing parts from an OS correctly adjusts inventory back (no drift).",
+        "Backend prevents stock from going negative and returns a clear error message when insufficient stock."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/InventoryPage.tsx",
+          "operation": "create",
+          "description": "Create an Inventory module page with parts list, create/edit form, and a prominent low-stock alert section (quantity <= minimum stock). Use shadcn-ui Table, Badge/Alert, Dialog, Input components. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/inventory/PartForm.tsx",
+          "operation": "create",
+          "description": "Implement a part create/edit form with fields: part name, compatible brand, quantity, purchase price, sale price, supplier, minimum stock. Include client-side validation and show backend error messages (e.g., negative stock prevention) clearly. Use shadcn-ui form components. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/hooks/useInventory.ts",
+          "operation": "create",
+          "description": "Add hooks for listing/getting/saving parts and fetching low-stock list; ensure caching and invalidation integrates with OS save flows (when OS parts change, refresh inventory and dashboard low-stock)."
+        },
+        {
+          "path": "frontend/src/components/serviceOrders/ServiceOrderForm.tsx",
+          "operation": "modify",
+          "description": "Integrate inventory part selection into OS parts used editor using inventory hooks, and on OS save handle insufficient stock errors gracefully (surface backend message). Ensure post-save invalidation refreshes inventory lists and dashboard metrics."
+        },
+        {
+          "path": "frontend/src/pages/DashboardPage.tsx",
+          "operation": "modify",
+          "description": "Ensure the low-stock list on the Dashboard reuses the inventory low-stock query and updates after OS changes."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Wire the Inventory route into the sidebar navigation and router mapping."
+        }
+      ]
+    },
+    {
+      "id": "REQ-30",
+      "summary": "Implement Users & Permissions UI gating by role and add a basic admin-only user role management screen.",
+      "acceptanceCriteria": [
+        "Backend maintains a mapping of Principal -> Role, with Admin able to assign roles.",
+        "Frontend hides/locks navigation items the current role cannot access.",
+        "Backend checks authorization for sensitive methods (e.g., finance/inventory/settings/user management) and returns an unauthorized error if role is insufficient.",
+        "There is a safe bootstrap rule for first Admin (e.g., first authenticated principal becomes Admin) or an explicit admin initialization path."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/auth/RoleGuard.tsx",
+          "operation": "create",
+          "description": "Create a role guard component used to protect specific module views and/or actions (e.g., admin-only) and render AccessDeniedScreen when insufficient. Align behavior with the selected authorization component’s frontend guidance. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/layout/AppShell.tsx",
+          "operation": "modify",
+          "description": "Update sidebar navigation rendering to hide/disable items based on the current caller role (from useRole). Ensure unauthorized modules are not navigable from the UI. Use shadcn-ui navigation item styling. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/SettingsPage.tsx",
+          "operation": "modify",
+          "description": "Guard sensitive Settings sub-sections (company config and user management) behind role checks as required (admin-only where applicable)."
+        },
+        {
+          "path": "frontend/src/components/settings/UserRoleManagement.tsx",
+          "operation": "create",
+          "description": "Add an admin-only panel to assign roles to principals using backend role assignment capabilities. Include basic safeguards and clear error states when unauthorized. Use shadcn-ui Table, Input, Select, and Button. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/hooks/useRole.ts",
+          "operation": "modify",
+          "description": "Extend role hooks to fetch and cache both caller role and caller user profile (name/role), and provide utilities for checking module permissions in the UI."
+        }
+      ]
+    },
+    {
+      "id": "REQ-31",
+      "summary": "Add Settings module UI for company configuration, including logo upload via blob storage and WhatsApp template management.",
+      "acceptanceCriteria": [
+        "Settings can be edited and persist across reloads/upgrades.",
+        "Logo can be uploaded and displayed in the app header/sidebar.",
+        "Default warranty days setting is used as the default when computing warranty (without breaking existing 90-day behavior).",
+        "WhatsApp message uses the saved template and substitutes basic variables (e.g., OS number, customer name, total) where applicable."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/SettingsPage.tsx",
+          "operation": "create",
+          "description": "Create a Settings module page that loads/saves company settings (company name, CNPJ, phone/contact, default warranty days, default WhatsApp template message) and includes a logo upload section. Use shadcn-ui form components for a professional settings layout. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/settings/CompanyLogoUploader.tsx",
+          "operation": "create",
+          "description": "Implement a logo uploader using the blob-storage ExternalBlob on the frontend (create from bytes, show upload progress, and store reference via backend settings save). Display the current logo via ExternalBlob direct URL where available. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/layout/AppShell.tsx",
+          "operation": "modify",
+          "description": "Load and display company branding (name/logo) in the header/sidebar by reading saved settings. Use shadcn-ui components for image/avatar fallback. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/hooks/useSettings.ts",
+          "operation": "create",
+          "description": "Add hooks to fetch and save company settings, including handling ExternalBlob logo references and caching/invalidation."
+        },
+        {
+          "path": "frontend/src/utils/template.ts",
+          "operation": "create",
+          "description": "Implement template variable substitution for WhatsApp messages (e.g., {osNumber}, {customerName}, {total}) used by the WhatsApp action builder."
+        },
+        {
+          "path": "frontend/src/utils/whatsapp.ts",
+          "operation": "modify",
+          "description": "Update WhatsApp message builder to use the saved template from Settings (fallback to a sensible default) and apply variable substitution."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Wire the Settings route into the sidebar navigation and router mapping."
+        }
+      ]
+    },
+    {
+      "id": "REQ-32",
+      "summary": "Expand Reports module UI with date-range-filtered reports and CSV export for each report.",
+      "acceptanceCriteria": [
+        "Reports page includes the listed report types and a shared date-range filter.",
+        "Net profit is computed as (income - expenses) for the selected period.",
+        "CSV export works for each report and downloads a file in the browser.",
+        "Reports do not require external services and run entirely on-canister + frontend computations as appropriate."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/ReportsPage.tsx",
+          "operation": "create",
+          "description": "Create a Reports module page with a shared date-range filter and sections for: service orders by period, most productive technicians, most used parts, net profit, and customers with most returns. Where backend provides aggregated data, display it; where appropriate, compute aggregates from retrieved lists on the frontend without external services. Use shadcn-ui Tabs/Card/Table components. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/reports/DateRangeFilter.tsx",
+          "operation": "create",
+          "description": "Implement a reusable date-range filter component used across report types. Use shadcn-ui inputs/buttons. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/utils/csv.ts",
+          "operation": "create",
+          "description": "Add a browser CSV export utility that converts report rows to CSV, creates a Blob, and triggers a download with an appropriate filename."
+        },
+        {
+          "path": "frontend/src/hooks/useReports.ts",
+          "operation": "create",
+          "description": "Add report hooks that fetch any necessary report data from the backend and/or compose derived reports from already-fetched entities, keyed by the selected date range, with caching and invalidation."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Wire the Reports route into the sidebar navigation and router mapping."
         }
       ]
     }

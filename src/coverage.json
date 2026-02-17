@@ -1,208 +1,255 @@
 {
   "kind": "coverage_report",
   "version": "1.0",
-  "generatedAt": "2026-02-16T02:43:31.192Z",
+  "generatedAt": "2026-02-16T03:21:30.974Z",
   "sources": {
     "buildRequest": true,
     "implementationPlan": true
   },
   "requirements": {
-    "total": 7,
-    "implemented": 5,
+    "total": 12,
+    "implemented": 11,
     "items": [
       {
-        "id": "REQ-14",
-        "summary": "Identify and fix the current deployment/build error so the project can successfully build and deploy using the default, stable Internet Computer + React (Vite) template configuration, without requiring manual post-setup steps.",
-        "status": "implemented",
-        "plannedFiles": [
-          "frontend/vite.config.ts",
-          "frontend/src/App.tsx",
-          "frontend/src/index.css",
-          "frontend/index.html"
-        ],
-        "matchedFiles": [
-          "frontend/vite.config.ts",
-          "frontend/src/App.tsx",
-          "frontend/src/index.css",
-          "frontend/index.html"
-        ]
-      },
-      {
-        "id": "REQ-15",
-        "summary": "Ensure all frontend and backend dependencies are installed and compatible with the template tooling by using a stable dependency setup (e.g., consistent lockfile usage) and removing or replacing any broken/missing dependencies that cause build or deploy failures.",
-        "status": "missing",
-        "plannedFiles": [
-          "frontend/package.json",
-          "frontend/package-lock.json",
-          "frontend/tsconfig.json"
-        ],
-        "matchedFiles": []
-      },
-      {
-        "id": "REQ-16",
-        "summary": "Remove reliance on missing environment variables by eliminating any required runtime/build-time env var reads that are not guaranteed to exist in production; the app must run with safe defaults and without requiring a `.env` file.",
-        "status": "implemented",
-        "plannedFiles": [
-          "frontend/src/config.ts",
-          "frontend/vite.config.ts",
-          "frontend/src/vite-env.d.ts"
-        ],
-        "matchedFiles": [
-          "frontend/src/config.ts",
-          "frontend/vite.config.ts",
-          "frontend/src/vite-env.d.ts"
-        ]
-      },
-      {
-        "id": "REQ-17",
-        "summary": "Use a simple production setup only: remove or disable any non-essential/advanced integrations that complicate deployment (e.g., external services or optional runtime dependencies not required for the core app to work on the Internet Computer).",
-        "status": "implemented",
-        "plannedFiles": [
-          "frontend/src/App.tsx",
-          "frontend/index.html",
-          "frontend/package.json"
-        ],
-        "matchedFiles": [
-          "frontend/src/App.tsx",
-          "frontend/index.html"
-        ]
-      },
-      {
-        "id": "REQ-18",
-        "summary": "Ensure backend data models/state are properly initialized and connected before deployment/runtime by verifying Motoko actor state initialization, stable data structures, and any migration/upgrade paths so the canister starts cleanly without traps.",
+        "id": "REQ-21",
+        "summary": "Implement a persistent backend domain model (Motoko single-actor) for Customers, Devices, Service Orders, Payments, Finance Entries, Inventory Parts, Company Settings, and User Roles, and expose Candid methods needed by the frontend to perform CRUD and reporting operations.",
         "status": "unknown",
         "plannedFiles": [],
         "matchedFiles": []
       },
       {
-        "id": "REQ-19",
-        "summary": "Validate and fix frontend routes and backend API integration before publishing by ensuring all primary navigation routes render correctly and all expected backend calls succeed (including error handling for missing data).",
+        "id": "REQ-22",
+        "summary": "Add a professional sidebar layout with primary navigation routes: Dashboard, Customers, Devices, Service Orders, Finance, Inventory, Reports, Settings; ensure each route renders without errors and is protected behind Internet Identity login.",
         "status": "implemented",
         "plannedFiles": [
           "frontend/src/App.tsx",
-          "frontend/src/backend.ts",
-          "frontend/src/components/ErrorBoundary.tsx"
+          "frontend/src/components/layout/AppShell.tsx",
+          "frontend/src/components/auth/RequireAuth.tsx",
+          "frontend/src/components/auth/AccessDeniedScreen.tsx",
+          "frontend/src/hooks/useRole.ts",
+          "frontend/src/backend.idl.ts"
         ],
         "matchedFiles": [
           "frontend/src/App.tsx",
-          "frontend/src/backend.ts",
-          "frontend/src/components/ErrorBoundary.tsx"
+          "frontend/src/components/layout/AppShell.tsx",
+          "frontend/src/components/auth/RequireAuth.tsx",
+          "frontend/src/components/auth/AccessDeniedScreen.tsx",
+          "frontend/src/backend.idl.ts"
         ]
       },
       {
-        "id": "REQ-20",
-        "summary": "After fixing the build/deploy issues, redeploy the application and provide the live preview link/URL generated by the deployment process.",
+        "id": "REQ-23",
+        "summary": "Create a Dashboard page that displays: count of open service orders, current-month revenue, count of devices waiting for parts, count of completed service orders, a monthly revenue chart, and a low-stock inventory list.",
         "status": "implemented",
         "plannedFiles": [
-          "frontend/DEPLOYMENT.md"
+          "frontend/src/pages/DashboardPage.tsx",
+          "frontend/src/components/dashboard/MonthlyRevenueChart.tsx",
+          "frontend/src/hooks/useQueries.ts",
+          "frontend/src/App.tsx"
         ],
         "matchedFiles": [
-          "frontend/DEPLOYMENT.md"
+          "frontend/src/pages/DashboardPage.tsx",
+          "frontend/src/components/dashboard/MonthlyRevenueChart.tsx",
+          "frontend/src/hooks/useQueries.ts",
+          "frontend/src/App.tsx"
+        ]
+      },
+      {
+        "id": "REQ-24",
+        "summary": "Extend Device management to include: linked Customer, accessories left, physical condition, and notes (in addition to existing fields), with CRUD screens updated accordingly.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/DevicesPage.tsx",
+          "frontend/src/components/devices/DeviceForm.tsx",
+          "frontend/src/hooks/useDevices.ts",
+          "frontend/src/App.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/DevicesPage.tsx",
+          "frontend/src/hooks/useDevices.ts",
+          "frontend/src/App.tsx"
+        ]
+      },
+      {
+        "id": "REQ-25",
+        "summary": "Enhance Service Order (OS) to support: automatic OS number generation, reported issue, technical diagnosis, service performed, parts used (linked to inventory items), part cost, labor cost, automatic total, entry date, delivery date, and cancelation.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/ServiceOrdersPage.tsx",
+          "frontend/src/components/serviceOrders/ServiceOrderForm.tsx",
+          "frontend/src/components/serviceOrders/PartsUsedEditor.tsx",
+          "frontend/src/hooks/useServiceOrders.ts",
+          "frontend/src/App.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/ServiceOrdersPage.tsx",
+          "frontend/src/hooks/useServiceOrders.ts",
+          "frontend/src/App.tsx"
+        ]
+      },
+      {
+        "id": "REQ-26",
+        "summary": "Update the OS status workflow to use exactly these statuses: \"In analysis\", \"Waiting for parts\", \"In maintenance\", \"Ready\", \"Delivered\", \"Canceled\"; update UI filters and backend validations to match.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/constants/osStatus.ts",
+          "frontend/src/components/serviceOrders/ServiceOrderForm.tsx",
+          "frontend/src/pages/ServiceOrdersPage.tsx",
+          "frontend/src/pages/DashboardPage.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/constants/osStatus.ts",
+          "frontend/src/pages/ServiceOrdersPage.tsx",
+          "frontend/src/pages/DashboardPage.tsx"
+        ]
+      },
+      {
+        "id": "REQ-27",
+        "summary": "Add OS actions: generate a PDF of the service order and provide a WhatsApp send action that opens a prefilled WhatsApp message with OS summary (using a wa.me link).",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/components/serviceOrders/ServiceOrderActions.tsx",
+          "frontend/src/components/serviceOrders/ServiceOrderPrintable.tsx",
+          "frontend/src/utils/whatsapp.ts",
+          "frontend/src/pages/ServiceOrdersPage.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/ServiceOrdersPage.tsx"
+        ]
+      },
+      {
+        "id": "REQ-28",
+        "summary": "Implement a Finance module with CRUD for financial entries (income/expense), support tracking pending payments, support payment methods: Pix, Card, Cash, Transfer, and provide revenue reports: daily, monthly, and custom period.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/FinancePage.tsx",
+          "frontend/src/components/finance/FinanceEntryForm.tsx",
+          "frontend/src/hooks/useFinance.ts",
+          "frontend/src/constants/paymentMethods.ts",
+          "frontend/src/App.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/FinancePage.tsx",
+          "frontend/src/hooks/useFinance.ts",
+          "frontend/src/constants/paymentMethods.ts",
+          "frontend/src/App.tsx"
+        ]
+      },
+      {
+        "id": "REQ-29",
+        "summary": "Implement an Inventory module (parts) with fields: part name, compatible brand, quantity, purchase price, sale price, supplier, minimum stock; include low-stock alerts and automatic stock deduction when parts are used on a service order.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/InventoryPage.tsx",
+          "frontend/src/components/inventory/PartForm.tsx",
+          "frontend/src/hooks/useInventory.ts",
+          "frontend/src/components/serviceOrders/ServiceOrderForm.tsx",
+          "frontend/src/pages/DashboardPage.tsx",
+          "frontend/src/App.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/InventoryPage.tsx",
+          "frontend/src/hooks/useInventory.ts",
+          "frontend/src/pages/DashboardPage.tsx",
+          "frontend/src/App.tsx"
+        ]
+      },
+      {
+        "id": "REQ-30",
+        "summary": "Implement Users & Permissions with roles: Admin, Technician, Attendant, using Internet Identity principals; enforce module-level access control on both frontend routes and backend methods.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/components/auth/RoleGuard.tsx",
+          "frontend/src/components/layout/AppShell.tsx",
+          "frontend/src/pages/SettingsPage.tsx",
+          "frontend/src/components/settings/UserRoleManagement.tsx",
+          "frontend/src/hooks/useRole.ts"
+        ],
+        "matchedFiles": [
+          "frontend/src/components/layout/AppShell.tsx",
+          "frontend/src/pages/SettingsPage.tsx"
+        ]
+      },
+      {
+        "id": "REQ-31",
+        "summary": "Add a Settings module to manage company configuration: company name, logo (file upload stored as asset/blob), CNPJ, phone, default warranty days, and a default pickup/ready message template used by WhatsApp actions.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/SettingsPage.tsx",
+          "frontend/src/components/settings/CompanyLogoUploader.tsx",
+          "frontend/src/components/layout/AppShell.tsx",
+          "frontend/src/hooks/useSettings.ts",
+          "frontend/src/utils/template.ts",
+          "frontend/src/utils/whatsapp.ts",
+          "frontend/src/App.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/SettingsPage.tsx",
+          "frontend/src/components/layout/AppShell.tsx",
+          "frontend/src/hooks/useSettings.ts",
+          "frontend/src/App.tsx"
+        ]
+      },
+      {
+        "id": "REQ-32",
+        "summary": "Expand the Reports module to include: service orders by period, most productive technicians, most used parts, net profit, and customers with most returns; all reports must be filterable by date range and exportable as CSV.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/ReportsPage.tsx",
+          "frontend/src/components/reports/DateRangeFilter.tsx",
+          "frontend/src/utils/csv.ts",
+          "frontend/src/hooks/useReports.ts",
+          "frontend/src/App.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/ReportsPage.tsx",
+          "frontend/src/App.tsx"
         ]
       }
     ]
   },
   "changedFiles": [
+    "backend/authorization/MixinAuthorization.mo",
+    "backend/authorization/access-control.mo",
+    "backend/blob-storage/Mixin.mo",
+    "backend/blob-storage/Storage.mo",
     "backend/main.mo",
     "build-request.json",
-    "build-template/Dockerfile",
-    "build-template/LICENSE",
     "build-template/README.md",
-    "build-template/deploy.sh",
-    "build-template/icp.yaml",
-    "build-template/package.json",
-    "build-template/pnpm-lock.yaml",
-    "build-template/pnpm-workspace.yaml",
-    "build-template/scripts/prune-unused-images.js",
-    "build-template/scripts/resize-images.js",
-    "build-template/src/backend/canister.yaml",
-    "build-template/src/backend/system-idl/aaaaa-aa.did",
-    "build-template/src/frontend/canister.yaml",
-    "build-template/src/frontend/components.json",
-    "build-template/src/frontend/env.json",
-    "build-template/src/frontend/eslint-rules/no-bigint-in-query-keys.js",
-    "build-template/src/frontend/eslint-rules/require-internet-identity-provider.js",
-    "build-template/src/frontend/eslint.config.js",
-    "build-template/src/frontend/package.json",
-    "build-template/src/frontend/postcss.config.js",
-    "build-template/src/frontend/src/components/ui/accordion.tsx",
-    "build-template/src/frontend/src/components/ui/alert-dialog.tsx",
-    "build-template/src/frontend/src/components/ui/alert.tsx",
-    "build-template/src/frontend/src/components/ui/aspect-ratio.tsx",
-    "build-template/src/frontend/src/components/ui/avatar.tsx",
-    "build-template/src/frontend/src/components/ui/badge.tsx",
-    "build-template/src/frontend/src/components/ui/breadcrumb.tsx",
-    "build-template/src/frontend/src/components/ui/button.tsx",
-    "build-template/src/frontend/src/components/ui/calendar.tsx",
-    "build-template/src/frontend/src/components/ui/card.tsx",
-    "build-template/src/frontend/src/components/ui/carousel.tsx",
-    "build-template/src/frontend/src/components/ui/chart.tsx",
-    "build-template/src/frontend/src/components/ui/checkbox.tsx",
-    "build-template/src/frontend/src/components/ui/collapsible.tsx",
-    "build-template/src/frontend/src/components/ui/command.tsx",
-    "build-template/src/frontend/src/components/ui/context-menu.tsx",
-    "build-template/src/frontend/src/components/ui/dialog.tsx",
-    "build-template/src/frontend/src/components/ui/drawer.tsx",
-    "build-template/src/frontend/src/components/ui/dropdown-menu.tsx",
-    "build-template/src/frontend/src/components/ui/form.tsx",
-    "build-template/src/frontend/src/components/ui/hover-card.tsx",
-    "build-template/src/frontend/src/components/ui/input-otp.tsx",
-    "build-template/src/frontend/src/components/ui/input.tsx",
-    "build-template/src/frontend/src/components/ui/label.tsx",
-    "build-template/src/frontend/src/components/ui/menubar.tsx",
-    "build-template/src/frontend/src/components/ui/navigation-menu.tsx",
-    "build-template/src/frontend/src/components/ui/pagination.tsx",
-    "build-template/src/frontend/src/components/ui/popover.tsx",
-    "build-template/src/frontend/src/components/ui/progress.tsx",
-    "build-template/src/frontend/src/components/ui/radio-group.tsx",
-    "build-template/src/frontend/src/components/ui/resizable.tsx",
-    "build-template/src/frontend/src/components/ui/scroll-area.tsx",
-    "build-template/src/frontend/src/components/ui/select.tsx",
-    "build-template/src/frontend/src/components/ui/separator.tsx",
-    "build-template/src/frontend/src/components/ui/sheet.tsx",
-    "build-template/src/frontend/src/components/ui/sidebar.tsx",
-    "build-template/src/frontend/src/components/ui/skeleton.tsx",
-    "build-template/src/frontend/src/components/ui/slider.tsx",
-    "build-template/src/frontend/src/components/ui/sonner.tsx",
-    "build-template/src/frontend/src/components/ui/switch.tsx",
-    "build-template/src/frontend/src/components/ui/table.tsx",
-    "build-template/src/frontend/src/components/ui/tabs.tsx",
-    "build-template/src/frontend/src/components/ui/textarea.tsx",
-    "build-template/src/frontend/src/components/ui/toggle-group.tsx",
-    "build-template/src/frontend/src/components/ui/toggle.tsx",
-    "build-template/src/frontend/src/components/ui/tooltip.tsx",
-    "build-template/src/frontend/src/hooks/use-mobile.tsx",
-    "build-template/src/frontend/src/lib/utils.ts",
-    "build-template/src/frontend/tsconfig.json",
-    "build-template/src/frontend/vite.config.js",
-    "build-template/tsconfig.json",
     "caffeine.lock.json",
     "feature_evidence.json",
     "frontend-file-summaries.txt",
     "frontend-implementation-plan.json",
-    "frontend/DEPLOYMENT.md",
-    "frontend/env.json",
-    "frontend/index.css",
-    "frontend/index.html",
     "frontend/src/App.tsx",
     "frontend/src/backend.d.ts",
     "frontend/src/backend.idl.ts",
     "frontend/src/backend.ts",
-    "frontend/src/components/ErrorBoundary.tsx",
-    "frontend/src/config.ts",
+    "frontend/src/components/auth/AccessDeniedScreen.tsx",
+    "frontend/src/components/auth/ProfileSetupDialog.tsx",
+    "frontend/src/components/auth/RequireAuth.tsx",
+    "frontend/src/components/dashboard/MonthlyRevenueChart.tsx",
+    "frontend/src/components/layout/AppShell.tsx",
+    "frontend/src/constants/osStatus.ts",
+    "frontend/src/constants/paymentMethods.ts",
     "frontend/src/declarations/backend.did.d.ts",
     "frontend/src/declarations/backend.did.js",
     "frontend/src/hooks/useActor.ts",
-    "frontend/src/hooks/useInternetIdentity.ts",
+    "frontend/src/hooks/useDevices.ts",
+    "frontend/src/hooks/useFinance.ts",
+    "frontend/src/hooks/useInventory.ts",
     "frontend/src/hooks/useQueries.ts",
+    "frontend/src/hooks/useServiceOrders.ts",
+    "frontend/src/hooks/useSettings.ts",
     "frontend/src/index.css",
-    "frontend/src/main.tsx",
-    "frontend/src/ui-summary.json",
-    "frontend/src/utils/StorageClient.ts",
-    "frontend/src/vite-env.d.ts",
-    "frontend/tailwind.config.js",
-    "frontend/tsconfig.node.json",
-    "frontend/vite.config.ts",
+    "frontend/src/pages/CustomersPage.tsx",
+    "frontend/src/pages/DashboardPage.tsx",
+    "frontend/src/pages/DevicesPage.tsx",
+    "frontend/src/pages/FinancePage.tsx",
+    "frontend/src/pages/InventoryPage.tsx",
+    "frontend/src/pages/ReportsPage.tsx",
+    "frontend/src/pages/ServiceOrdersPage.tsx",
+    "frontend/src/pages/SettingsPage.tsx",
+    "frontend/src/utils/urlParams.ts",
     "project_state.json",
     "scratch/component-selection.json",
     "spec.md",

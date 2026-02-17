@@ -1,149 +1,258 @@
 {
   "kind": "build_request",
-  "title": "Fix deployment/build failure with stable configuration and redeploy",
-  "priority": "high",
+  "title": "Expand FP Cell Assistência into a full repair shop management system (dashboard, finance, inventory, roles, settings, and OS enhancements)",
+  "priority": "normal",
   "requirements": [
     {
-      "id": "REQ-14",
-      "text": "Identify and fix the current deployment/build error so the project can successfully build and deploy using the default, stable Internet Computer + React (Vite) template configuration, without requiring manual post-setup steps.",
-      "target": "both",
-      "source": {
-        "messageIds": [
-          "msg-3"
-        ],
-        "quotes": [
-          "Fix the deployment error and redeploy the application.\n\nPlease:\n• Rebuild the project using a stable configuration\n• Ensure all dependencies are installed correctly\n• Remove any missing environment variables\n• Use a simple production setup (no advanced integrations)\n• Make sure the database models are connected before deploy\n• Validate routes and API before publishing\n\nAfter fixing, deploy again and provide the live preview link.\n\nImportant:\nKeep the system simple, stable, and ready to run without extra configuration."
-        ]
-      },
-      "acceptanceCriteria": [
-        "`dfx deploy` (or the platform’s standard deploy command) completes successfully without errors.",
-        "Frontend build completes successfully without requiring any additional local configuration beyond the repo defaults.",
-        "Application loads in the browser after deploy (no blank page, no crash on initial load)."
-      ]
-    },
-    {
-      "id": "REQ-15",
-      "text": "Ensure all frontend and backend dependencies are installed and compatible with the template tooling by using a stable dependency setup (e.g., consistent lockfile usage) and removing or replacing any broken/missing dependencies that cause build or deploy failures.",
-      "target": "both",
-      "source": {
-        "messageIds": [
-          "msg-3"
-        ],
-        "quotes": [
-          "• Ensure all dependencies are installed correctly",
-          "• Rebuild the project using a stable configuration"
-        ]
-      },
-      "acceptanceCriteria": [
-        "Fresh install + build succeeds in a clean environment (no reliance on previously cached node_modules).",
-        "No missing-module or incompatible-version errors occur during build.",
-        "Dependency configuration remains simple and does not add advanced/optional integrations."
-      ]
-    },
-    {
-      "id": "REQ-16",
-      "text": "Remove reliance on missing environment variables by eliminating any required runtime/build-time env var reads that are not guaranteed to exist in production; the app must run with safe defaults and without requiring a `.env` file.",
-      "target": "frontend",
-      "source": {
-        "messageIds": [
-          "msg-3"
-        ],
-        "quotes": [
-          "• Remove any missing environment variables",
-          "Keep the system simple, stable, and ready to run without extra configuration."
-        ]
-      },
-      "acceptanceCriteria": [
-        "Frontend build succeeds even when no `.env` file is present.",
-        "App startup does not throw errors due to missing environment variables.",
-        "Any optional configuration uses safe fallback values and is not required for core app functionality."
-      ]
-    },
-    {
-      "id": "REQ-17",
-      "text": "Use a simple production setup only: remove or disable any non-essential/advanced integrations that complicate deployment (e.g., external services or optional runtime dependencies not required for the core app to work on the Internet Computer).",
-      "target": "both",
-      "source": {
-        "messageIds": [
-          "msg-3"
-        ],
-        "quotes": [
-          "• Use a simple production setup (no advanced integrations)",
-          "Important:\nKeep the system simple, stable, and ready to run without extra configuration."
-        ]
-      },
-      "acceptanceCriteria": [
-        "No external service configuration is required for the app to run.",
-        "Core features work using only the Internet Computer canister backend and the static frontend build.",
-        "Deployment configuration remains minimal and aligned with the default template approach."
-      ]
-    },
-    {
-      "id": "REQ-18",
-      "text": "Ensure backend data models/state are properly initialized and connected before deployment/runtime by verifying Motoko actor state initialization, stable data structures, and any migration/upgrade paths so the canister starts cleanly without traps.",
+      "id": "REQ-21",
+      "text": "Implement a persistent backend domain model (Motoko single-actor) for Customers, Devices, Service Orders, Payments, Finance Entries, Inventory Parts, Company Settings, and User Roles, and expose Candid methods needed by the frontend to perform CRUD and reporting operations.",
       "target": "backend",
       "source": {
         "messageIds": [
-          "msg-3"
+          "msg-7"
         ],
         "quotes": [
-          "• Make sure the database models are connected before deploy"
+          "🚀 SISTEMA COMPLETO – FP CELL ASSISTÊNCIA"
         ]
       },
       "acceptanceCriteria": [
-        "Canister installs successfully without trapping during init.",
-        "If persistent state exists, upgrades do not trap and state remains readable after upgrade.",
-        "Core backend methods used by the frontend return valid responses after deploy."
+        "Backend canister persists all new entities across upgrades using stable storage patterns.",
+        "Candid interface (frontend/src/backend.idl.ts) is updated to include the new methods beyond ping.",
+        "All create/update operations validate required fields and return structured errors on invalid input.",
+        "All list/query operations support pagination or basic limiting to avoid unbounded responses."
       ]
     },
     {
-      "id": "REQ-19",
-      "text": "Validate and fix frontend routes and backend API integration before publishing by ensuring all primary navigation routes render correctly and all expected backend calls succeed (including error handling for missing data).",
+      "id": "REQ-22",
+      "text": "Add a professional sidebar layout with primary navigation routes: Dashboard, Customers, Devices, Service Orders, Finance, Inventory, Reports, Settings; ensure each route renders without errors and is protected behind Internet Identity login.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-7"
+        ],
+        "quotes": [
+          "Menu lateral com: Dashboard Clientes Aparelhos Ordens Financeiro Estoque Relatórios Configurações"
+        ]
+      },
+      "acceptanceCriteria": [
+        "After login, the user can navigate to all modules via a left sidebar.",
+        "When logged out, the app shows a clear call-to-action to sign in and blocks module pages.",
+        "All routes render in production build with no blank screens (ErrorBoundary not triggered during normal navigation)."
+      ]
+    },
+    {
+      "id": "REQ-23",
+      "text": "Create a Dashboard page that displays: count of open service orders, current-month revenue, count of devices waiting for parts, count of completed service orders, a monthly revenue chart, and a low-stock inventory list.",
       "target": "both",
       "source": {
         "messageIds": [
-          "msg-3"
+          "msg-7"
         ],
         "quotes": [
-          "• Validate routes and API before publishing"
+          "🏠 1️⃣ Dashboard (Tela Inicial) Mostrar: 📊 Total de Ordens em aberto 💰 Faturamento do mês ⏳ Aparelhos aguardando peça ✅ Ordens finalizadas 📈 Gráfico de faturamento mensal 📦 Estoque baixo"
         ]
       },
       "acceptanceCriteria": [
-        "All main routes load without runtime exceptions (no console errors that break navigation).",
-        "Frontend can successfully call the backend canister in production after deploy (no actor/agent initialization failures).",
-        "Broken links/routes (404 or blank views) are fixed or removed."
+        "Dashboard metrics are computed from backend data (not hardcoded).",
+        "Monthly revenue chart updates when finance/payments data changes.",
+        "Low-stock list shows parts where quantity <= minimum stock."
       ]
     },
     {
-      "id": "REQ-20",
-      "text": "After fixing the build/deploy issues, redeploy the application and provide the live preview link/URL generated by the deployment process.",
-      "target": "unknown",
+      "id": "REQ-24",
+      "text": "Extend Device management to include: linked Customer, accessories left, physical condition, and notes (in addition to existing fields), with CRUD screens updated accordingly.",
+      "target": "both",
       "source": {
         "messageIds": [
-          "msg-3"
+          "msg-7"
         ],
         "quotes": [
-          "After fixing, deploy again and provide the live preview link."
+          "📱 3️⃣ Aparelhos Campos: Cliente (vinculado) ... Acessórios deixados Estado físico Observações"
         ]
       },
       "acceptanceCriteria": [
-        "A live URL is produced by the deployment process and shared as the preview link.",
-        "Opening the link shows the running application (not an error page)."
+        "Device create/edit forms include customer selection and the new fields.",
+        "Device detail view displays the new fields.",
+        "Existing devices can be migrated/initialized safely (missing new fields get default empty values)."
+      ]
+    },
+    {
+      "id": "REQ-25",
+      "text": "Enhance Service Order (OS) to support: automatic OS number generation, reported issue, technical diagnosis, service performed, parts used (linked to inventory items), part cost, labor cost, automatic total, entry date, delivery date, and cancelation.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-7"
+        ],
+        "quotes": [
+          "🔧 4️⃣ Ordem de Serviço ... Número automático da OS ... Defeito relatado Diagnóstico técnico Serviço executado Peças usadas Valor da peça Valor da mão de obra Valor total (automático) ... Data de entrada Data de entrega ... Cancelado"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Creating an OS assigns a unique sequential OS number (no duplicates).",
+        "OS total is calculated automatically as (parts total + labor) and displayed consistently in list/detail views.",
+        "OS can store multiple parts used (each with quantity and unit price) and persists them.",
+        "Entry and delivery dates are stored and displayed; delivery date can be empty until delivered.",
+        "OS can be marked as Canceled and excluded/included in reports per filter selection."
+      ]
+    },
+    {
+      "id": "REQ-26",
+      "text": "Update the OS status workflow to use exactly these statuses: \"In analysis\", \"Waiting for parts\", \"In maintenance\", \"Ready\", \"Delivered\", \"Canceled\"; update UI filters and backend validations to match.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-7"
+        ],
+        "quotes": [
+          "Status: Em análise Aguardando peça Em manutenção Pronto Entregue Cancelado"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Backend rejects any OS status outside the allowed set.",
+        "Frontend status dropdown shows exactly the six statuses (English labels) and saves correctly.",
+        "Dashboard counts (open/completed/waiting parts) match the new status meanings."
+      ]
+    },
+    {
+      "id": "REQ-27",
+      "text": "Add OS actions: generate a PDF of the service order and provide a WhatsApp send action that opens a prefilled WhatsApp message with OS summary (using a wa.me link).",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-7"
+        ],
+        "quotes": [
+          "Funções: Gerar PDF da OS Enviar via WhatsApp"
+        ]
+      },
+      "acceptanceCriteria": [
+        "From OS detail view, user can click \"Generate PDF\" and download/open a PDF containing OS number, customer, device, dates, status, services, parts, and totals.",
+        "\"Send via WhatsApp\" opens WhatsApp (web or app) via a standard wa.me link with an encoded message including OS number and total.",
+        "No third-party WhatsApp API integration is required for this feature."
+      ]
+    },
+    {
+      "id": "REQ-28",
+      "text": "Implement a Finance module with CRUD for financial entries (income/expense), support tracking pending payments, support payment methods: Pix, Card, Cash, Transfer, and provide revenue reports: daily, monthly, and custom period.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-7"
+        ],
+        "quotes": [
+          "💰 5️⃣ Financeiro ... Entradas Saídas Pagamentos pendentes ... Forma de pagamento: Pix Cartão Dinheiro Transferência ... Relatórios: Faturamento diário Mensal Por período"
+        ]
+      },
+      "acceptanceCriteria": [
+        "User can create/list/edit/delete finance entries with date, type (income/expense), amount, method, description, and optional OS link.",
+        "Payment method list includes Transfer and is selectable wherever payment method applies.",
+        "Finance report page can show totals grouped by day and by month, and filtered by a date range.",
+        "Pending payments can be flagged and listed separately, and resolved by marking as paid (with date/method)."
+      ]
+    },
+    {
+      "id": "REQ-29",
+      "text": "Implement an Inventory module (parts) with fields: part name, compatible brand, quantity, purchase price, sale price, supplier, minimum stock; include low-stock alerts and automatic stock deduction when parts are used on a service order.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-7"
+        ],
+        "quotes": [
+          "📦 6️⃣ Estoque ... Campos: Nome da peça Marca compatível Quantidade Valor de compra Valor de venda Fornecedor Estoque mínimo ... Funções: Aviso automático de estoque baixo Saída automática quando usar em OS"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Inventory CRUD screens exist and persist all fields.",
+        "Low-stock alert is shown on Inventory and Dashboard when quantity <= minimum stock.",
+        "When an OS is saved with parts used, inventory quantities are deducted accordingly; editing/removing parts from an OS correctly adjusts inventory back (no drift).",
+        "Backend prevents stock from going negative and returns a clear error message when insufficient stock."
+      ]
+    },
+    {
+      "id": "REQ-30",
+      "text": "Implement Users & Permissions with roles: Admin, Technician, Attendant, using Internet Identity principals; enforce module-level access control on both frontend routes and backend methods.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-7"
+        ],
+        "quotes": [
+          "👨‍💼 7️⃣ Usuários e Permissões Tipos: Admin (você) Técnico Atendente Controle de acesso por módulo."
+        ]
+      },
+      "acceptanceCriteria": [
+        "Backend maintains a mapping of Principal -> Role, with Admin able to assign roles.",
+        "Frontend hides/locks navigation items the current role cannot access.",
+        "Backend checks authorization for sensitive methods (e.g., finance/inventory/settings/user management) and returns an unauthorized error if role is insufficient.",
+        "There is a safe bootstrap rule for first Admin (e.g., first authenticated principal becomes Admin) or an explicit admin initialization path."
+      ]
+    },
+    {
+      "id": "REQ-31",
+      "text": "Add a Settings module to manage company configuration: company name, logo (file upload stored as asset/blob), CNPJ, phone, default warranty days, and a default pickup/ready message template used by WhatsApp actions.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-7"
+        ],
+        "quotes": [
+          "⚙ Configurações Nome da empresa Logo CNPJ Telefone Garantia padrão (ex: 90 dias) Mensagem automática de retirada"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Settings can be edited and persist across reloads/upgrades.",
+        "Logo can be uploaded and displayed in the app header/sidebar.",
+        "Default warranty days setting is used as the default when computing warranty (without breaking existing 90-day behavior).",
+        "WhatsApp message uses the saved template and substitutes basic variables (e.g., OS number, customer name, total) where applicable."
+      ]
+    },
+    {
+      "id": "REQ-32",
+      "text": "Expand the Reports module to include: service orders by period, most productive technicians, most used parts, net profit, and customers with most returns; all reports must be filterable by date range and exportable as CSV.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-7"
+        ],
+        "quotes": [
+          "📊 8️⃣ Relatórios Ordens por período Técnicos mais produtivos Peças mais usadas Lucro líquido Clientes que mais retornam"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Reports page includes the listed report types and a shared date-range filter.",
+        "Net profit is computed as (income - expenses) for the selected period.",
+        "CSV export works for each report and downloads a file in the browser.",
+        "Reports do not require external services and run entirely on-canister + frontend computations as appropriate."
       ]
     }
   ],
   "constraints": [
-    "Backend must remain a single Motoko actor (all logic in backend/main.mo); only add backend/migration.mo if an upgrade requires conditional state migration.",
-    "Do not edit files under frontend/immutablePaths (Internet Identity/actor hooks, frontend/src/main.tsx, and frontend/src/components/ui); compose them instead.",
-    "Use English for any user-facing text in this build request (requirements/acceptance criteria)."
+    "Backend must remain a single Motoko actor in backend/main.mo; do not introduce additional backend services.",
+    "Only create backend/migration.mo if required to preserve existing stable state during upgrade (conditional migration policy).",
+    "Do not edit frontend immutable paths: frontend/src/hooks/useInternetIdentity.ts, frontend/src/hooks/useInternetIdentity.tsx, frontend/src/hooks/useActor.ts, frontend/src/main.tsx, frontend/src/components/ui.",
+    "No third-party authentication other than Internet Identity.",
+    "No external databases or third-party APIs for WhatsApp; use standard link-based handoff."
   ],
   "nonGoals": [
-    "Adding new product features beyond fixing build/deploy stability and validating existing routes/API.",
-    "Introducing external databases or third-party auth providers (only Internet Identity is supported).",
-    "Adding real-time features (WebSockets/push) or other advanced integrations."
+    "Implementing real-time updates (no WebSockets).",
+    "Implementing payment processing or bank/PIX integrations (recording only).",
+    "Sending WhatsApp messages directly via an API (only opening a prefilled WhatsApp link).",
+    "Building a mobile-native app (web app only)."
   ],
   "imageRequirements": {
     "required": [],
     "edits": []
+  },
+  "userProfileUpdate": {
+    "goalsToAdd": [],
+    "goalsToRemove": [],
+    "preferencesToAdd": [],
+    "preferencesToRemove": [],
+    "miscToAdd": [],
+    "miscToRemove": [],
+    "fieldsToSet": {},
+    "fieldsToDelete": []
   }
 }

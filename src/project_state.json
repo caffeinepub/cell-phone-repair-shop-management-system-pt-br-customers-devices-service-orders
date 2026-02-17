@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
-  "projectStateVersion": 5,
-  "summary": "Sistema completo (PT-BR) para gestão de assistência técnica de celulares, com cadastro de clientes e aparelhos, ordens de serviço, checklist, diagnóstico/orçamento, status de reparo, garantia, pagamentos, histórico, fotos e relatórios, com interface limpa e responsiva.",
+  "projectStateVersion": 7,
+  "summary": "Sistema completo (PT-BR) para gestão de assistência técnica de celulares, incluindo dashboard com métricas e gráfico, clientes e aparelhos (CRUD), ordens de serviço com numeração automática, novos status, geração de PDF e envio via WhatsApp, financeiro (entradas/saídas/pendências), estoque com alerta e baixa automática, usuários/permissões, relatórios avançados e configurações da empresa (logo/CNPJ/garantia/mensagem).",
   "architectural_notes": [
     "Prefer a simple, stable production setup (avoid advanced integrations) to keep the app runnable with minimal configuration.",
     "Ensure DB models/migrations are applied and database connectivity is verified before deployment.",
@@ -11,7 +11,7 @@
   "known_issues": [
     "Deployment/build is currently failing; needs stable rebuild, dependency verification, env var cleanup, DB connection validation, and redeploy."
   ],
-  "isFixRequest": true,
+  "isFixRequest": false,
   "existing_features": [
     {
       "id": "feature-implement-full-customer-management-crud-including-a-searchable-customer-list-and-a-customer-detail-view-with-all-fields-and-labels-in-portuguese-brazil",
@@ -156,6 +156,94 @@
         "REQ-20"
       ],
       "version": 1
+    },
+    {
+      "id": "feature-add-a-professional-sidebar-layout-with-primary-navigation-routes-dashboard-customers-devices-service-orders-finance-inventory-reports-settings-ensure-each-route-renders-without-errors-and-is-protected-behind-internet-identity-login",
+      "title": "Add a professional sidebar layout with primary navigation routes: Dashboard, Customers, Devices, Service Orders, Finance, Inventory, Reports, Settings; ensure each route renders without errors and is protected behind Internet Identity login.",
+      "reqIds": [
+        "REQ-22"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-a-dashboard-page-that-displays-count-of-open-service-orders-current-month-revenue-count-of-devices-waiting-for-parts-count-of-completed-service-orders-a-monthly-revenue-chart-and-a-low-stock-inventory-list",
+      "title": "Create a Dashboard page that displays: count of open service orders, current-month revenue, count of devices waiting for parts, count of completed service orders, a monthly revenue chart, and a low-stock inventory list.",
+      "reqIds": [
+        "REQ-23"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-extend-device-management-to-include-linked-customer-accessories-left-physical-condition-and-notes-in-addition-to-existing-fields-with-crud-screens-updated-accordingly",
+      "title": "Extend Device management to include: linked Customer, accessories left, physical condition, and notes (in addition to existing fields), with CRUD screens updated accordingly.",
+      "reqIds": [
+        "REQ-24"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-enhance-service-order-os-to-support-automatic-os-number-generation-reported-issue-technical-diagnosis-service-performed-parts-used-linked-to-inventory-items-part-cost-labor-cost-automatic-total-entry-date-delivery-date-and-cancelation",
+      "title": "Enhance Service Order (OS) to support: automatic OS number generation, reported issue, technical diagnosis, service performed, parts used (linked to inventory items), part cost, labor cost, automatic total, entry date, delivery date, and cancelation.",
+      "reqIds": [
+        "REQ-25"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-os-status-workflow-to-use-exactly-these-statuses-in-analysis-waiting-for-parts-in-maintenance-ready-delivered-canceled-update-ui-filters-and-backend-validations-to-match",
+      "title": "Update the OS status workflow to use exactly these statuses: \"In analysis\", \"Waiting for parts\", \"In maintenance\", \"Ready\", \"Delivered\", \"Canceled\"; update UI filters and backend validations to match.",
+      "reqIds": [
+        "REQ-26"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-os-actions-generate-a-pdf-of-the-service-order-and-provide-a-whatsapp-send-action-that-opens-a-prefilled-whatsapp-message-with-os-summary-using-a-wa-me-link",
+      "title": "Add OS actions: generate a PDF of the service order and provide a WhatsApp send action that opens a prefilled WhatsApp message with OS summary (using a wa.me link).",
+      "reqIds": [
+        "REQ-27"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-a-finance-module-with-crud-for-financial-entries-income-expense-support-tracking-pending-payments-support-payment-methods-pix-card-cash-transfer-and-provide-revenue-reports-daily-monthly-and-custom-period",
+      "title": "Implement a Finance module with CRUD for financial entries (income/expense), support tracking pending payments, support payment methods: Pix, Card, Cash, Transfer, and provide revenue reports: daily, monthly, and custom period.",
+      "reqIds": [
+        "REQ-28"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-an-inventory-module-parts-with-fields-part-name-compatible-brand-quantity-purchase-price-sale-price-supplier-minimum-stock-include-low-stock-alerts-and-automatic-stock-deduction-when-parts-are-used-on-a-service-order",
+      "title": "Implement an Inventory module (parts) with fields: part name, compatible brand, quantity, purchase price, sale price, supplier, minimum stock; include low-stock alerts and automatic stock deduction when parts are used on a service order.",
+      "reqIds": [
+        "REQ-29"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-users-permissions-with-roles-admin-technician-attendant-using-internet-identity-principals-enforce-module-level-access-control-on-both-frontend-routes-and-backend-methods",
+      "title": "Implement Users & Permissions with roles: Admin, Technician, Attendant, using Internet Identity principals; enforce module-level access control on both frontend routes and backend methods.",
+      "reqIds": [
+        "REQ-30"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-settings-module-to-manage-company-configuration-company-name-logo-file-upload-stored-as-asset-blob-cnpj-phone-default-warranty-days-and-a-default-pickup-ready-message-template-used-by-whatsapp-actions",
+      "title": "Add a Settings module to manage company configuration: company name, logo (file upload stored as asset/blob), CNPJ, phone, default warranty days, and a default pickup/ready message template used by WhatsApp actions.",
+      "reqIds": [
+        "REQ-31"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-expand-the-reports-module-to-include-service-orders-by-period-most-productive-technicians-most-used-parts-net-profit-and-customers-with-most-returns-all-reports-must-be-filterable-by-date-range-and-exportable-as-csv",
+      "title": "Expand the Reports module to include: service orders by period, most productive technicians, most used parts, net profit, and customers with most returns; all reports must be filterable by date range and exportable as CSV.",
+      "reqIds": [
+        "REQ-32"
+      ],
+      "version": 1
     }
   ],
   "new_feature_requests": [
@@ -246,10 +334,78 @@
         "REQ-18"
       ],
       "status": "pending"
+    },
+    {
+      "id": "AR-18",
+      "summary": "Dashboard com métricas (OS em aberto, faturamento do mês, aguardando peça, finalizadas, gráfico de faturamento mensal, estoque baixo)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-19",
+      "summary": "Expandir OS: numeração automática, campos (defeito relatado, serviço executado, peças usadas, valores peça/mão de obra/total automático, datas), e ações (atualizar status, gerar PDF, enviar via WhatsApp)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-20",
+      "summary": "Atualizar/expandir lista de status da OS para: Em análise, Aguardando peça, Em manutenção, Pronto, Entregue, Cancelado",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-21",
+      "summary": "Financeiro: controle de entradas/saídas, pagamentos pendentes e relatórios de faturamento (diário, mensal, por período)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-22",
+      "summary": "Adicionar forma de pagamento 'Transferência' (além de Pix, Cartão, Dinheiro)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-23",
+      "summary": "Estoque: cadastro de peças (nome, marca compatível, qtd, compra/venda, fornecedor, mínimo), alerta de estoque baixo e baixa automática ao usar em OS",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-24",
+      "summary": "Usuários e permissões: perfis Admin/Técnico/Atendente e controle de acesso por módulo",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-25",
+      "summary": "Configurações: nome da empresa, logo, CNPJ, telefone, garantia padrão (ex: 90 dias), mensagem automática de retirada",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-26",
+      "summary": "Relatórios avançados: ordens por período, técnicos mais produtivos, peças mais usadas, lucro líquido, clientes que mais retornam",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-27",
+      "summary": "Layout/menu lateral profissional com módulos: Dashboard, Clientes, Aparelhos, Ordens, Financeiro, Estoque, Relatórios, Configurações",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-28",
+      "summary": "Implement a persistent backend domain model (Motoko single-actor) for Customers, Devices, Service Orders, Payments, Finance Entries, Inventory Parts, Company Settings, and User Roles, and expose Candid methods needed by the frontend to perform CRUD and reporting operations.",
+      "reqIds": [
+        "REQ-21"
+      ],
+      "status": "pending"
     }
   ],
   "gameProjectType": "none",
-  "projectName": "Cell Phone Repair Shop Management System (PT-BR) — Customers, Devices, Service Orders, Warranty, Payments, Photos, Reports",
+  "projectName": "FP CELL ASSISTÊNCIA",
   "clarification_mode": "instant",
   "clarification_rounds": 0
 }
